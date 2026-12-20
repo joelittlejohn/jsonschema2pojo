@@ -16,7 +16,7 @@ jobs:
     strategy:
       matrix:
         version:
-          - { java: 17,  gradle: '8.14.4' }
+          - { java: 17,  gradle: '8.14.9' }
     steps:
       - name: Setup Maven Action
         uses: s4u/setup-maven-action@v1.19.0
