@@ -18,10 +18,12 @@ package org.jsonschema2pojo.util;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
 
 import org.jsonschema2pojo.DefaultGenerationConfig;
 import org.jsonschema2pojo.GenerationConfig;
+import org.jsonschema2pojo.exception.GenerationException;
 import org.junit.jupiter.api.Test;
 
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
@@ -69,6 +71,50 @@ public class NameHelperTest {
         assertThat(nameHelper.getClassName("foo", node("title", "i am bar")), is("IAmBar"));
         assertThat(nameHelper.getClassName("foo", node("javaName", "bar")), is("bar"));
         assertThat(nameHelper.getClassName("foo", node("javaName", "bar").put("title", "abc")), is("bar"));
+    }
+
+    @Test
+    public void checkJavaTypeNameAcceptsValidNames() {
+        NameHelper.checkJavaTypeName("javaType", "Foo");
+        NameHelper.checkJavaTypeName("javaType", "com.example.Foo");
+        NameHelper.checkJavaTypeName("javaJsonView", "com.example.MyJsonViewClass");
+    }
+
+    @Test
+    public void checkJavaTypeNameRejectsInvalidNames() {
+        assertThrows(GenerationException.class, () -> NameHelper.checkJavaTypeName("javaType", "com.exa mple.Foo"));
+        assertThrows(GenerationException.class, () -> NameHelper.checkJavaTypeName("javaType", "com.example-x.Foo"));
+        // "package" is a reserved word and not a legal package segment
+        assertThrows(GenerationException.class, () -> NameHelper.checkJavaTypeName("javaType", "com.example.package.Foo"));
+        assertThrows(GenerationException.class, () -> NameHelper.checkJavaTypeName("javaType", ""));
+        assertThrows(GenerationException.class, () -> NameHelper.checkJavaTypeName("javaType", null));
+    }
+
+    @Test
+    public void checkJavaIdentifierAcceptsValidIdentifiers() {
+        NameHelper.checkJavaIdentifier("javaName", "foo");
+        NameHelper.checkJavaIdentifier("javaEnums/javaEnumNames", "FOO_BAR");
+    }
+
+    @Test
+    public void checkJavaIdentifierRejectsInvalidIdentifiers() {
+        assertThrows(GenerationException.class, () -> NameHelper.checkJavaIdentifier("javaName", "not a name"));
+        // a qualified name is not a single identifier
+        assertThrows(GenerationException.class, () -> NameHelper.checkJavaIdentifier("javaName", "com.example.Foo"));
+        // reserved word
+        assertThrows(GenerationException.class, () -> NameHelper.checkJavaIdentifier("javaEnums/javaEnumNames", "class"));
+        assertThrows(GenerationException.class, () -> NameHelper.checkJavaIdentifier("javaName", ""));
+        assertThrows(GenerationException.class, () -> NameHelper.checkJavaIdentifier("javaName", null));
+    }
+
+    @Test
+    public void getFieldNameRejectsInvalidJavaName() {
+        assertThrows(GenerationException.class, () -> nameHelper.getFieldName("foo", node("javaName", "not a name")));
+    }
+
+    @Test
+    public void getClassNameRejectsInvalidJavaName() {
+        assertThrows(GenerationException.class, () -> nameHelper.getClassName("foo", node("javaName", "not a name")));
     }
 
     private NameHelper helper() {
