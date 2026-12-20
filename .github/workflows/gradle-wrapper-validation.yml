@@ -17,5 +17,5 @@ jobs:
       run:
         working-directory: jsonschema2pojo-gradle-plugin/example/android
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: gradle/actions/wrapper-validation@v5
