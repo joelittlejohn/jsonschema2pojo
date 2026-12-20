@@ -56,9 +56,9 @@ pushd $WORKING_DIR
     mv jsonschema2pojo-cli-$VERSION.sh bin/jsonschema2pojo
     chmod +x bin/jsonschema2pojo
 
-    # create the release archives
+    # create the release archives without macOS metadata (._* files and extended attributes)
     pushd ..
-        tar czf jsonschema2pojo-$VERSION.tar.gz jsonschema2pojo-$VERSION
+        COPYFILE_DISABLE=1 tar --no-xattrs -czf jsonschema2pojo-$VERSION.tar.gz jsonschema2pojo-$VERSION
         zip -r jsonschema2pojo-$VERSION.zip jsonschema2pojo-$VERSION
     popd
 
