@@ -21,6 +21,7 @@ import com.sun.codemodel.JDocComment;
 import com.sun.codemodel.JDocCommentable;
 import org.apache.commons.lang3.StringUtils;
 import org.jsonschema2pojo.Schema;
+import org.jsonschema2pojo.util.CommentHelper;
 
 /**
  * Applies the "$comment" schema property from json-schema-07.
@@ -61,7 +62,7 @@ public class CommentRule implements Rule<JDocCommentable, JDocComment> {
             String[] lines = node.asText().split("/\r?\n/");
 
             for(String line : lines) {
-                javadoc.append(line);
+                javadoc.append(CommentHelper.escapeUnicodeEscapes(line));
             }
         }
 

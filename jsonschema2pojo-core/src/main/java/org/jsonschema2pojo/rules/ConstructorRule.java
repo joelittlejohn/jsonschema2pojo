@@ -34,6 +34,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Strings;
 import org.jsonschema2pojo.GenerationConfig;
 import org.jsonschema2pojo.Schema;
+import org.jsonschema2pojo.util.CommentHelper;
 import org.jsonschema2pojo.util.NameHelper;
 import org.jsonschema2pojo.util.ReflectionHelper;
 
@@ -393,7 +394,7 @@ public class ConstructorRule implements Rule<JDefinedClass, JDefinedClass> {
       }
 
       if (StringUtils.isNotEmpty(entry.getValue())) {
-          fieldsConstructor.javadoc().addParam(property).append(entry.getValue());
+          fieldsConstructor.javadoc().addParam(property).append(CommentHelper.escapeUnicodeEscapes(entry.getValue()));
       }
       if (generationConfig.isIncludeConstructorPropertiesAnnotation() && constructorPropertiesAnnotation != null) {
         constructorPropertiesAnnotation.param(field.name());
@@ -422,7 +423,7 @@ public class ConstructorRule implements Rule<JDefinedClass, JDefinedClass> {
       }
 
       if (StringUtils.isNotEmpty(entry.getValue())) {
-          fieldsConstructor.javadoc().addParam(property).append(entry.getValue());
+          fieldsConstructor.javadoc().addParam(property).append(CommentHelper.escapeUnicodeEscapes(entry.getValue()));
       }
       if (generationConfig.isIncludeConstructorPropertiesAnnotation() && constructorPropertiesAnnotation != null) {
         constructorPropertiesAnnotation.param(param.name());

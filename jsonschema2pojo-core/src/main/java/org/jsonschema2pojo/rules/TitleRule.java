@@ -17,6 +17,7 @@
 package org.jsonschema2pojo.rules;
 
 import org.jsonschema2pojo.Schema;
+import org.jsonschema2pojo.util.CommentHelper;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.sun.codemodel.JDocComment;
@@ -58,7 +59,7 @@ public class TitleRule implements Rule<JDocCommentable, JDocComment> {
     public JDocComment apply(String nodeName, JsonNode node, JsonNode parent, JDocCommentable generatableType, Schema schema) {
         JDocComment javadoc = generatableType.javadoc();
 
-        javadoc.add(0, node.asText() + "\n<p>\n");
+        javadoc.add(0, CommentHelper.escapeUnicodeEscapes(node.asText()) + "\n<p>\n");
 
         return javadoc;
     }
