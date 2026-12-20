@@ -30,6 +30,7 @@ import java.util.Set;
 
 import org.jsonschema2pojo.Jsonschema2Pojo;
 import org.jsonschema2pojo.Schema;
+import org.jsonschema2pojo.model.JAnnotatedClass;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.sun.codemodel.ClassType;
@@ -118,8 +119,10 @@ public class AnyOfRule implements Rule<JClassContainer, JType> {
             return e.getExistingClass();
         }
 
-        // recorded before the members are visited, so that a member that refers back to this schema finds the interface
-        currentSchema.setJavaTypeIfEmpty(markerInterface);
+        // as for an object, the type may be given annotations, and it is recorded before the members are visited
+        // so that a member that refers back to this schema finds it
+        JType unionType = ruleFactory.getValidRule().apply(nodeName, node, parent, markerInterface, currentSchema);
+        currentSchema.setJavaTypeIfEmpty(unionType);
 
         String discriminatorProperty = node.path("discriminator").path("propertyName").isTextual()
                 ? node.get("discriminator").get("propertyName").asText() : null;
@@ -131,8 +134,8 @@ public class AnyOfRule implements Rule<JClassContainer, JType> {
             JType memberType = ruleFactory.getSchemaRule().apply(
                     memberName(nodeName, subSchema, i), subSchema, node, generatableType, memberSchema(currentSchema, keyword, i, subSchema));
 
-            if (memberType instanceof JDefinedClass) {
-                JDefinedClass memberClass = (JDefinedClass) memberType;
+            JDefinedClass memberClass = generatedType(memberType);
+            if (memberClass != null) {
                 memberClass._implements(markerInterface);
 
                 String typeId = typeId(node, subSchema, currentSchema, discriminatorProperty, memberClass);
@@ -147,7 +150,19 @@ public class AnyOfRule implements Rule<JClassContainer, JType> {
             ruleFactory.getAnnotator().subTypeInfo(markerInterface, discriminatorProperty, subTypes);
         }
 
-        return markerInterface;
+        return unionType;
+    }
+
+    /**
+     * The generated class or interface that a type stands for, if any. The
+     * type of a member is the generated type with annotations when
+     * validation annotations are included.
+     */
+    private JDefinedClass generatedType(JType type) {
+        if (type instanceof JAnnotatedClass) {
+            type = ((JAnnotatedClass) type).basis();
+        }
+        return type instanceof JDefinedClass ? (JDefinedClass) type : null;
     }
 
     private JType typeWithoutUnion(String nodeName, JsonNode node, JsonNode parent, JClassContainer generatableType, Schema currentSchema) {

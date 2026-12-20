@@ -323,6 +323,18 @@ public class AllOfIT {
     }
 
     @Test
+    public void recursiveAllOfRefersBackToItsOwnTypeWhenValidationAnnotationsAreIncluded() throws Exception {
+        // with validation annotations, the type of an object is the generated class with @Valid on it
+        ClassLoader cl = schemaRule.generateAndCompile("/schema/allOf/recursiveAllOfInDefinitions.json", "com.example",
+                config("includeJsr303Annotations", true));
+        Class<?> rootType = cl.loadClass("com.example.RecursiveAllOfInDefinitions");
+        Class<?> nodeType = cl.loadClass("com.example.Node");
+
+        assertThat(rootType.getMethod("getTop").getReturnType(), is(equalTo(nodeType)));
+        assertThat(itemType(nodeType, "children"), is(equalTo(nodeType)));
+    }
+
+    @Test
     public void allOfCanBeCombinedWithExtends() throws Exception {
         ClassLoader cl = schemaRule.generateAndCompile("/schema/allOf/allOfWithExtends.json", "com.example");
         Class<?> type = cl.loadClass("com.example.AllOfWithExtends");

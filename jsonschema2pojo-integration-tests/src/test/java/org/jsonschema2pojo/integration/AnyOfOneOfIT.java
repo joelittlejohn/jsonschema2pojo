@@ -16,6 +16,8 @@
 
 package org.jsonschema2pojo.integration;
 
+import static java.util.Arrays.*;
+import static java.util.stream.Collectors.*;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
 import static org.jsonschema2pojo.integration.util.CodeGenerationHelper.*;
@@ -23,6 +25,7 @@ import static org.jsonschema2pojo.integration.util.CodeGenerationHelper.*;
 import java.beans.PropertyDescriptor;
 import java.lang.reflect.Method;
 import java.lang.reflect.ParameterizedType;
+import java.util.List;
 
 import org.jsonschema2pojo.integration.util.Jsonschema2PojoRule;
 import org.junit.jupiter.api.Test;
@@ -489,6 +492,39 @@ public class AnyOfOneOfIT {
         assertThat(cat.isInstance(pet), is(true));
         assertThat(cat.getMethod("getName").invoke(pet), is("Tom"));
         assertThat(cat.getMethod("getLives").invoke(pet), is(9));
+    }
+
+    @Test
+    public void anyOfMembersImplementTheInterfaceWhenValidationAnnotationsAreIncluded() throws Exception {
+        // With validation annotations, the type of an object property is the generated class with @Valid on it
+        ClassLoader cl = schemaRule.generateAndCompile("/schema/anyOf/simpleAnyOf.json", "com.example",
+                config("includeJsr303Annotations", true));
+        Class<?> parentType = cl.loadClass("com.example.SimpleAnyOf");
+        Class<?> shapeInterface = parentType.getMethod("getShape").getReturnType();
+
+        assertThat(shapeInterface.isInterface(), is(true));
+        assertThat(shapeInterface.isAssignableFrom(cl.loadClass("com.example.Circle")), is(true));
+        assertThat(shapeInterface.isAssignableFrom(cl.loadClass("com.example.Rectangle")), is(true));
+        assertThat(shapeInterface.getAnnotation(JsonSubTypes.class).value().length, is(2));
+
+        // Validation carries on into whichever member the property holds
+        List<String> annotations = stream(parentType.getDeclaredField("shape").getAnnotations())
+                .map(a -> a.annotationType().getSimpleName()).collect(toList());
+        assertThat(annotations, hasItem("Valid"));
+    }
+
+    @Test
+    public void oneOfWithDiscriminatorCanBeReadWhenValidationAnnotationsAreIncluded() throws Exception {
+        ClassLoader cl = schemaRule.generateAndCompile("/schema/oneOf/oneOfWithAllOfMembers.json", "com.example",
+                config("includeJsr303Annotations", true));
+        Class<?> parentType = cl.loadClass("com.example.OneOfWithAllOfMembers");
+        Class<?> dog = cl.loadClass("com.example.Dog");
+
+        assertThat(dog.getAnnotation(JsonTypeName.class).value(), is("canine"));
+
+        Object holder = mapper.readValue("{\"pet\":{\"kind\":\"canine\",\"name\":\"Rex\",\"breed\":\"collie\"}}", parentType);
+
+        assertThat(dog.isInstance(parentType.getMethod("getPet").invoke(holder)), is(true));
     }
 
     /**
