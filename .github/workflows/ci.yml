@@ -20,7 +20,7 @@ jobs:
     name: Test JDK ${{ matrix.java_version }}
     steps:
       - name: Setup Maven Action
-        uses: s4u/setup-maven-action@v1.19.0
+        uses: s4u/setup-maven-action@v1.22.0
         with:
           checkout-fetch-depth: 0
           java-version: ${{ matrix.java_version }}
@@ -29,5 +29,5 @@ jobs:
         run: ./mvnw verify -B
       - name: Verify jsonschema2pojo-gradle-plugin integration tests
         run: |
-          ./mvnw -U -B install -DskipTests -Dmaven.javadoc.skip -Dmaven.site.skip -pl jsonschema2pojo-gradle-plugin -am
+          ./mvnw -U -B install -DskipTests -DskipITs -Dmaven.javadoc.skip -Dmaven.site.skip -pl jsonschema2pojo-gradle-plugin -am
           ./mvnw -U -B install -pl jsonschema2pojo-gradle-plugin

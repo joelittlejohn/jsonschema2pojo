@@ -29,6 +29,7 @@ import static org.mockito.Mockito.when;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.Collections;
 import java.util.ServiceLoader;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -72,7 +73,7 @@ public class ParcelableIT {
         when(config.shouldAcquire(anyString())).thenReturn(false);
         when(config.shouldInstrument(any(ClassDetails.class))).thenReturn(false);
         SandboxClassLoader classLoader = new SandboxClassLoader(config, new UrlResourceProvider(), new ClassInstrumentor());
-        new Sandbox(classLoader).configure(new ShadowWrangler(shadowMap, ShadowMatcher.MATCH_ALL, interceptors), interceptors);
+        new Sandbox(classLoader).configure(new ShadowWrangler(shadowMap, ShadowMatcher.MATCH_ALL, interceptors, Collections.emptyList()), interceptors);
     }
 
     @Test
