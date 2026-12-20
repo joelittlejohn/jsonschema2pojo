@@ -10,8 +10,7 @@
             <plugin>
                 <artifactId>maven-compiler-plugin</artifactId>
                 <configuration>
-                    <source>1.8</source>
-                    <target>1.8</target>
+                    <release>8</release>
                 </configuration>
             </plugin>
             <plugin>
@@ -23,6 +22,7 @@
                     <targetPackage>com.example.types</targetPackage>
                     <includeHashcodeAndEquals>false</includeHashcodeAndEquals>
                     <includeToString>false</includeToString>
+                    <targetVersion>1.8</targetVersion>
                 </configuration>
                 <executions>
                     <execution>
