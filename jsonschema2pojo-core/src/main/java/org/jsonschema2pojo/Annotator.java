@@ -16,6 +16,8 @@
 
 package org.jsonschema2pojo;
 
+import java.util.Map;
+
 import com.fasterxml.jackson.databind.JsonNode;
 import com.sun.codemodel.JDefinedClass;
 import com.sun.codemodel.JEnumConstant;
@@ -257,17 +259,21 @@ public interface Annotator {
     boolean isPolymorphicDeserializationSupported(JsonNode node);
 
     /**
-     * Add the necessary annotations to a marker interface and its child types
-     * to support polymorphic deserialization of anyOf/oneOf schemas with a
-     * discriminator property.
+     * Add the necessary annotations to the marker interface generated for
+     * an anyOf/oneOf schema, and to the types that implement it, to support
+     * polymorphic deserialization.
      *
      * @param markerInterface
      *            the generated marker interface for the anyOf/oneOf
      * @param discriminatorProperty
-     *            the JSON property name used to distinguish subtypes
-     * @param childTypes
-     *            the generated classes that implement the marker interface
+     *            the name of the JSON property whose value tells the
+     *            subtypes apart, or <code>null</code> if the schema does
+     *            not name one
+     * @param subTypes
+     *            the generated types that implement the marker interface,
+     *            each keyed by the value of the discriminator property
+     *            that selects it
      */
-    default void subTypeInfo(JDefinedClass markerInterface, String discriminatorProperty, JDefinedClass[] childTypes) {
+    default void subTypeInfo(JDefinedClass markerInterface, String discriminatorProperty, Map<String, JDefinedClass> subTypes) {
     }
 }

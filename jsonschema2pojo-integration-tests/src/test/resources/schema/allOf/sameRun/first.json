@@ -1,0 +1,23 @@
+{
+    "allOf": [
+        {
+            "type": "object",
+            "properties": {
+                "tags": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "detail": {
+                    "type": "object",
+                    "properties": {
+                        "inFirst": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

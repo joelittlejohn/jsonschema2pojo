@@ -18,9 +18,11 @@ package org.jsonschema2pojo.integration;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
+import static org.jsonschema2pojo.integration.util.CodeGenerationHelper.*;
 
 import java.beans.PropertyDescriptor;
 import java.lang.reflect.Method;
+import java.lang.reflect.ParameterizedType;
 
 import org.jsonschema2pojo.integration.util.Jsonschema2PojoRule;
 import org.junit.jupiter.api.Test;
@@ -30,6 +32,7 @@ import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.type.TypeFactory;
 
 public class AnyOfOneOfIT {
 
@@ -244,16 +247,29 @@ public class AnyOfOneOfIT {
     }
 
     @Test
-    public void anyOfWithoutDiscriminatorHasNoTypeInfoAnnotations() throws Exception {
+    public void anyOfWithoutDiscriminatorDeducesTheSubtypeFromItsProperties() throws Exception {
         ClassLoader cl = schemaRule.generateAndCompile("/schema/anyOf/simpleAnyOf.json", "com.example");
 
         Class<?> parentType = cl.loadClass("com.example.SimpleAnyOf");
         Method shapeGetter = parentType.getMethod("getShape");
         Class<?> shapeInterface = shapeGetter.getReturnType();
 
-        // No discriminator, so no @JsonTypeInfo
-        assertThat(shapeInterface.getAnnotation(JsonTypeInfo.class), is(nullValue()));
-        assertThat(shapeInterface.getAnnotation(JsonSubTypes.class), is(nullValue()));
+        // No discriminator, so the subtype has to be worked out from the properties that are present
+        JsonTypeInfo typeInfo = shapeInterface.getAnnotation(JsonTypeInfo.class);
+        assertThat(typeInfo, is(notNullValue()));
+        assertThat(typeInfo.use(), is(JsonTypeInfo.Id.DEDUCTION));
+        assertThat(shapeInterface.getAnnotation(JsonSubTypes.class).value().length, is(2));
+
+        ObjectMapper mapper = mapperThatFindsClassesIn(cl);
+
+        Object circleHolder = mapper.readValue("{\"shape\":{\"radius\":2.5}}", parentType);
+        assertThat(cl.loadClass("com.example.Circle").isInstance(shapeGetter.invoke(circleHolder)), is(true));
+
+        Object rectangleHolder = mapper.readValue("{\"shape\":{\"width\":1,\"height\":2}}", parentType);
+        assertThat(cl.loadClass("com.example.Rectangle").isInstance(shapeGetter.invoke(rectangleHolder)), is(true));
+
+        // Nothing is added to the JSON that is written
+        assertThat(mapper.writeValueAsString(circleHolder), is("{\"shape\":{\"radius\":2.5}}"));
     }
 
     @Test
@@ -319,6 +335,174 @@ public class AnyOfOneOfIT {
         assertThat(cat.isInstance(pet), is(true));
         assertThat(new PropertyDescriptor("huntingSkill", cat).getReadMethod().invoke(pet), is("expert"));
         assertThat(new PropertyDescriptor("petType", cat).getReadMethod().invoke(pet), is("Cat"));
+    }
+
+    @Test
+    public void oneOfThatConstrainsAnObjectDoesNotReplaceItsProperties() throws Exception {
+        ClassLoader cl = schemaRule.generateAndCompile("/schema/oneOf/oneOfAsConstraint.json", "com.example");
+        Class<?> type = cl.loadClass("com.example.OneOfAsConstraint");
+
+        // The oneOf only says which properties are required
+        assertThat(type.isInterface(), is(false));
+        assertThat(type.getDeclaredField("email").getType(), is(equalTo(String.class)));
+        assertThat(type.getDeclaredField("phone").getType(), is(equalTo(String.class)));
+
+        // An object with no properties of its own is still a class
+        Class<?> contactType = type.getDeclaredField("contact").getType();
+        assertThat(contactType.getName(), is("com.example.Contact"));
+        assertThat(contactType.isInterface(), is(false));
+    }
+
+    @Test
+    public void anyOfThatConstrainsAStringLeavesItAString() throws Exception {
+        ClassLoader cl = schemaRule.generateAndCompile("/schema/oneOf/oneOfAsConstraint.json", "com.example");
+        Class<?> type = cl.loadClass("com.example.OneOfAsConstraint");
+
+        assertThat(type.getDeclaredField("code").getType(), is(equalTo(String.class)));
+    }
+
+    @Test
+    public void oneOfOfConstValuesCanBeRead() throws Exception {
+        ClassLoader cl = schemaRule.generateAndCompile("/schema/oneOf/oneOfAsConstraint.json", "com.example");
+        Class<?> type = cl.loadClass("com.example.OneOfAsConstraint");
+
+        assertThat(type.getDeclaredField("status").getType(), is(equalTo(Object.class)));
+
+        Object instance = mapper.readValue("{\"email\":\"a@example.com\",\"status\":\"active\"}", type);
+        assertThat(type.getMethod("getStatus").invoke(instance), is("active"));
+    }
+
+    @Test
+    public void refsInsideInlineAnyOfMembersAreResolved() throws Exception {
+        ClassLoader cl = schemaRule.generateAndCompile("/schema/anyOf/anyOfInlineWithRefs.json", "com.example");
+
+        // A ref to a definition in the same file, and a ref to another file
+        assertThat(cl.loadClass("com.example.Owned").getMethod("getOwner").getReturnType(), is(equalTo(cl.loadClass("com.example.Person"))));
+        assertThat(cl.loadClass("com.example.Leased").getMethod("getLessor").getReturnType(), is(equalTo(cl.loadClass("com.example.AnyOfRefTarget1"))));
+    }
+
+    @Test
+    public void inlineAnyOfMembersKeepTheirOwnNestedTypes() throws Exception {
+        ClassLoader cl = schemaRule.generateAndCompile("/schema/anyOf/anyOfMembersWithSameProperty.json", "com.example");
+
+        // Both members have an "items" array, with different contents
+        assertThat(itemType(cl.loadClass("com.example.Words"), "items"), is(equalTo(String.class)));
+        assertThat(itemType(cl.loadClass("com.example.Numbers"), "items"), is(equalTo(Integer.class)));
+    }
+
+    @Test
+    public void anyOfOfOneMemberAndNullIsThatMember() throws Exception {
+        ClassLoader cl = schemaRule.generateAndCompile("/schema/anyOf/anyOfWithNull.json", "com.example");
+        Class<?> type = cl.loadClass("com.example.AnyOfWithNull");
+
+        assertThat(type.getMethod("getHome").getReturnType(), is(equalTo(cl.loadClass("com.example.Address"))));
+        assertThat(type.getMethod("getName").getReturnType(), is(equalTo(String.class)));
+    }
+
+    @Test
+    public void recursiveOneOfUsesOneInterfaceThroughout() throws Exception {
+        ClassLoader cl = schemaRule.generateAndCompile("/schema/oneOf/recursiveOneOf.json", "com.example");
+        Class<?> parentType = cl.loadClass("com.example.RecursiveOneOf");
+        Class<?> expression = cl.loadClass("com.example.Expression");
+        Class<?> literal = cl.loadClass("com.example.Literal");
+        Class<?> sum = cl.loadClass("com.example.Sum");
+
+        assertThat(expression.isInterface(), is(true));
+        assertThat(parentType.getMethod("getExpression").getReturnType(), is(equalTo(expression)));
+
+        // A member that refers back to the oneOf gets the same interface
+        assertThat(sum.getMethod("getLeft").getReturnType(), is(equalTo(expression)));
+        assertThat(sum.getMethod("getRight").getReturnType(), is(equalTo(expression)));
+
+        Object parent = mapperThatFindsClassesIn(cl).readValue(
+                "{\"expression\":{\"left\":{\"value\":1},\"right\":{\"left\":{\"value\":2},\"right\":{\"value\":3}}}}", parentType);
+        Object outerSum = parentType.getMethod("getExpression").invoke(parent);
+        assertThat(sum.isInstance(outerSum), is(true));
+        assertThat(literal.isInstance(sum.getMethod("getLeft").invoke(outerSum)), is(true));
+        assertThat(sum.isInstance(sum.getMethod("getRight").invoke(outerSum)), is(true));
+    }
+
+    @Test
+    public void discriminatorValuesAreTakenFromTheSchema() throws Exception {
+        ClassLoader cl = schemaRule.generateAndCompile("/schema/oneOf/oneOfWithDiscriminatorValues.json", "com.example");
+        Class<?> parentType = cl.loadClass("com.example.OneOfWithDiscriminatorValues");
+        Method petGetter = parentType.getMethod("getPet");
+        Class<?> cat = cl.loadClass("com.example.Cat");
+        Class<?> dog = cl.loadClass("com.example.Dog");
+        Class<?> bird = cl.loadClass("com.example.Bird");
+        Class<?> fish = cl.loadClass("com.example.Fish");
+
+        // The value is fixed by the member with "const"
+        assertThat(cat.getAnnotation(JsonTypeName.class).value(), is("feline"));
+        assertThat(cat.isInstance(petGetter.invoke(mapper.readValue("{\"pet\":{\"kind\":\"feline\",\"lives\":9}}", parentType))), is(true));
+
+        // The value is fixed by the member with an "enum" of one value
+        assertThat(dog.getAnnotation(JsonTypeName.class).value(), is("canine"));
+        assertThat(dog.isInstance(petGetter.invoke(mapper.readValue("{\"pet\":{\"kind\":\"canine\",\"breed\":\"collie\"}}", parentType))), is(true));
+
+        // The value is given by the "mapping" of the discriminator
+        assertThat(bird.getAnnotation(JsonTypeName.class).value(), is("avian"));
+        assertThat(bird.isInstance(petGetter.invoke(mapper.readValue("{\"pet\":{\"kind\":\"avian\",\"wingspan\":1.5}}", parentType))), is(true));
+
+        // Otherwise the value is the name that the member is referred to by
+        assertThat(fish.getAnnotation(JsonTypeName.class).value(), is("fish"));
+        assertThat(fish.isInstance(petGetter.invoke(mapper.readValue("{\"pet\":{\"kind\":\"fish\",\"depth\":3.5}}", parentType))), is(true));
+    }
+
+    @Test
+    public void discriminatorValuesDoNotDependOnTheNamesOfGeneratedClasses() throws Exception {
+        ClassLoader cl = schemaRule.generateAndCompile("/schema/oneOf/oneOfWithDiscriminatorValues.json", "com.example",
+                config("classNamePrefix", "Api"));
+        Class<?> parentType = cl.loadClass("com.example.ApiOneOfWithDiscriminatorValues");
+
+        Object holder = mapper.readValue("{\"pet\":{\"kind\":\"fish\",\"depth\":3.5}}", parentType);
+
+        assertThat(cl.loadClass("com.example.ApiFish").isInstance(parentType.getMethod("getPet").invoke(holder)), is(true));
+    }
+
+    @Test
+    public void aTypeCanBeAMemberOfTwoOneOfsWithDiscriminators() throws Exception {
+        ClassLoader cl = schemaRule.generateAndCompile("/schema/oneOf/oneOfSharedMember.json", "com.example");
+        Class<?> parentType = cl.loadClass("com.example.OneOfSharedMember");
+        Class<?> cat = cl.loadClass("com.example.Cat");
+
+        assertThat(cl.loadClass("com.example.Pet").isAssignableFrom(cat), is(true));
+        assertThat(cl.loadClass("com.example.FarmAnimal").isAssignableFrom(cat), is(true));
+        assertThat(cat.getAnnotation(JsonTypeName.class).value(), is("cat"));
+
+        Object holder = mapper.readValue(
+                "{\"pet\":{\"kind\":\"cat\",\"lives\":9},\"farmAnimal\":{\"kind\":\"cow\",\"herd\":\"north\"}}", parentType);
+        assertThat(cat.isInstance(parentType.getMethod("getPet").invoke(holder)), is(true));
+        assertThat(cl.loadClass("com.example.Cow").isInstance(parentType.getMethod("getFarmAnimal").invoke(holder)), is(true));
+    }
+
+    @Test
+    public void oneOfMembersCanBeAllOfCompositions() throws Exception {
+        ClassLoader cl = schemaRule.generateAndCompile("/schema/oneOf/oneOfWithAllOfMembers.json", "com.example");
+        Class<?> parentType = cl.loadClass("com.example.OneOfWithAllOfMembers");
+        Class<?> cat = cl.loadClass("com.example.Cat");
+
+        // The value of the discriminator is fixed inside the allOf of each member
+        Object holder = mapper.readValue("{\"pet\":{\"kind\":\"feline\",\"name\":\"Tom\",\"lives\":9}}", parentType);
+        Object pet = parentType.getMethod("getPet").invoke(holder);
+
+        assertThat(cat.isInstance(pet), is(true));
+        assertThat(cat.getMethod("getName").invoke(pet), is("Tom"));
+        assertThat(cat.getMethod("getLives").invoke(pet), is(9));
+    }
+
+    /**
+     * With no discriminator, Jackson looks up the subtype that it has
+     * deduced by its class name, so it has to be able to see the generated
+     * classes.
+     */
+    private static ObjectMapper mapperThatFindsClassesIn(ClassLoader classLoader) {
+        return new ObjectMapper().setTypeFactory(TypeFactory.defaultInstance().withClassLoader(classLoader));
+    }
+
+    private static Class<?> itemType(Class<?> type, String listProperty) throws Exception {
+        ParameterizedType listType = (ParameterizedType) type.getDeclaredField(listProperty).getGenericType();
+        return (Class<?>) listType.getActualTypeArguments()[0];
     }
 
 }

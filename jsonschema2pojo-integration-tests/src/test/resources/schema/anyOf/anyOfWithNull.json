@@ -1,0 +1,35 @@
+{
+    "type": "object",
+    "properties": {
+        "home": {
+            "anyOf": [
+                {
+                    "$ref": "#/definitions/address"
+                },
+                {
+                    "type": "null"
+                }
+            ]
+        },
+        "name": {
+            "anyOf": [
+                {
+                    "type": "string"
+                },
+                {
+                    "type": "null"
+                }
+            ]
+        }
+    },
+    "definitions": {
+        "address": {
+            "type": "object",
+            "properties": {
+                "street": {
+                    "type": "string"
+                }
+            }
+        }
+    }
+}

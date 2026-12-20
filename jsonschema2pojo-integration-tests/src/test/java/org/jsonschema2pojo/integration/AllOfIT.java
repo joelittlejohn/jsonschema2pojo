@@ -16,17 +16,27 @@
 
 package org.jsonschema2pojo.integration;
 
+import static java.util.Arrays.*;
+import static java.util.stream.Collectors.*;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
+import static org.jsonschema2pojo.integration.util.CodeGenerationHelper.*;
 
 import java.beans.PropertyDescriptor;
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.lang.reflect.ParameterizedType;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
 
+import org.apache.commons.io.IOUtils;
+import org.jsonschema2pojo.SchemaMapper;
 import org.jsonschema2pojo.integration.util.Jsonschema2PojoRule;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.sun.codemodel.JCodeModel;
 
 public class AllOfIT {
 
@@ -221,6 +231,167 @@ public class AllOfIT {
         Class<?> variantB = cl.loadClass("com.example.VariantB");
         assertThat(variantType.isAssignableFrom(variantA), is(true));
         assertThat(variantType.isAssignableFrom(variantB), is(true));
+    }
+
+    @Test
+    public void allOfInDefinitionsResolvesRefsToOtherDefinitions() throws Exception {
+        ClassLoader cl = schemaRule.generateAndCompile("/schema/allOf/allOfWithRefsToDefinitions.json", "com.example");
+
+        assertRefsToDefinitionsAreResolved(cl, cl.loadClass("com.example.AllOfWithRefsToDefinitions"));
+    }
+
+    @Test
+    public void allOfInSchemaGivenAsTextResolvesRefsToOtherDefinitions() throws Exception {
+        String schemaContents = IOUtils.toString(getClass().getResource("/schema/allOf/allOfWithRefsToDefinitions.json"), StandardCharsets.UTF_8);
+
+        // a schema that is given as text has no location that its refs can be resolved against
+        JCodeModel codeModel = new JCodeModel();
+        new SchemaMapper().generate(codeModel, "GivenAsText", "com.example", schemaContents);
+        codeModel.build(schemaRule.getGenerateDir());
+        ClassLoader cl = schemaRule.compile();
+
+        assertRefsToDefinitionsAreResolved(cl, cl.loadClass("com.example.GivenAsText"));
+    }
+
+    private void assertRefsToDefinitionsAreResolved(ClassLoader cl, Class<?> rootType) throws Exception {
+        Class<?> personType = cl.loadClass("com.example.Person");
+        Class<?> addressType = cl.loadClass("com.example.Address");
+
+        assertThat(rootType.getMethod("getPerson").getReturnType(), is(equalTo(personType)));
+
+        // "name" comes from a member that is a ref to another definition
+        assertThat(personType.getDeclaredField("name").getType(), is(equalTo(String.class)));
+
+        // the ref inside the merged schema and the ref outside it produce one type
+        assertThat(personType.getMethod("getHome").getReturnType(), is(equalTo(addressType)));
+        assertThat(rootType.getMethod("getOffice").getReturnType(), is(equalTo(addressType)));
+    }
+
+    @Test
+    public void allOfResolvesRelativeRefsAgainstTheFileTheyAreWrittenIn() throws Exception {
+        ClassLoader cl = schemaRule.generateAndCompile("/schema/allOf/files/child.json", "com.example");
+        Class<?> type = cl.loadClass("com.example.Child");
+        Class<?> addressType = cl.loadClass("com.example.Address");
+
+        // "home" is declared in sub/base.json, as a ref to ../address.json
+        assertThat(type.getMethod("getHome").getReturnType(), is(equalTo(addressType)));
+
+        // "work" is declared in child.json, as a ref to address.json
+        assertThat(type.getMethod("getWork").getReturnType(), is(equalTo(addressType)));
+    }
+
+    @Test
+    public void allOfFollowsAChainOfComposedSchemas() throws Exception {
+        ClassLoader cl = schemaRule.generateAndCompile("/schema/allOf/chain/top.json", "com.example");
+        Class<?> type = cl.loadClass("com.example.Top");
+
+        assertThat(type.getDeclaredField("fromTop"), is(notNullValue()));
+        assertThat(type.getDeclaredField("fromMiddle"), is(notNullValue()));
+        assertThat(type.getDeclaredField("fromBottom"), is(notNullValue()));
+    }
+
+    @Test
+    public void composedSchemasGeneratedTogetherKeepTheirOwnNestedTypes() throws Exception {
+        ClassLoader cl = schemaRule.generateAndCompile("/schema/allOf/sameRun/", "com.example");
+        Class<?> first = cl.loadClass("com.example.First");
+        Class<?> second = cl.loadClass("com.example.Second");
+
+        // both schemas have a "tags" array and a "detail" object, with different contents
+        assertThat(itemType(first, "tags"), is(equalTo(String.class)));
+        assertThat(itemType(second, "tags"), is(equalTo(Integer.class)));
+
+        assertThat(first.getMethod("getDetail").getReturnType().getDeclaredField("inFirst"), is(notNullValue()));
+        assertThat(second.getMethod("getDetail").getReturnType().getDeclaredField("inSecond"), is(notNullValue()));
+    }
+
+    @Test
+    public void recursiveAllOfRefersBackToItsOwnType() throws Exception {
+        ClassLoader cl = schemaRule.generateAndCompile("/schema/allOf/recursiveAllOf.json", "com.example");
+        Class<?> type = cl.loadClass("com.example.RecursiveAllOf");
+
+        assertThat(itemType(type, "children"), is(equalTo(type)));
+    }
+
+    @Test
+    public void recursiveAllOfInDefinitionsRefersBackToItsOwnType() throws Exception {
+        ClassLoader cl = schemaRule.generateAndCompile("/schema/allOf/recursiveAllOfInDefinitions.json", "com.example");
+        Class<?> rootType = cl.loadClass("com.example.RecursiveAllOfInDefinitions");
+        Class<?> nodeType = cl.loadClass("com.example.Node");
+
+        assertThat(rootType.getMethod("getTop").getReturnType(), is(equalTo(nodeType)));
+        assertThat(itemType(nodeType, "children"), is(equalTo(nodeType)));
+    }
+
+    @Test
+    public void allOfCanBeCombinedWithExtends() throws Exception {
+        ClassLoader cl = schemaRule.generateAndCompile("/schema/allOf/allOfWithExtends.json", "com.example");
+        Class<?> type = cl.loadClass("com.example.AllOfWithExtends");
+
+        assertThat(type.getSuperclass().getName(), is("com.example.Base"));
+        assertThat(type.getDeclaredField("extraProperty").getType(), is(equalTo(Integer.class)));
+    }
+
+    @Test
+    public void allOfDoesNotTakeTheJavaTypeOfAReferencedSchema() throws Exception {
+        ClassLoader cl = schemaRule.generateAndCompile("/schema/allOf/javaType/child.json", "com.example");
+
+        // base.json names its own type with "javaType"; child.json is another type
+        Class<?> type = cl.loadClass("com.example.Child");
+
+        assertThat(type.getDeclaredField("id"), is(notNullValue()));
+        assertThat(type.getDeclaredField("extra"), is(notNullValue()));
+    }
+
+    @Test
+    public void allOfOfASingleRefUsesTheReferencedType() throws Exception {
+        ClassLoader cl = schemaRule.generateAndCompile("/schema/allOf/allOfSingleRef.json", "com.example");
+        Class<?> type = cl.loadClass("com.example.AllOfSingleRef");
+        Class<?> addressType = cl.loadClass("com.example.Address");
+
+        assertThat(type.getMethod("getBilling").getReturnType(), is(equalTo(addressType)));
+        assertThat(type.getMethod("getShipping").getReturnType(), is(equalTo(addressType)));
+    }
+
+    @Test
+    public void keywordsBesideAnAllOfOfASingleRefApplyToTheProperty() throws Exception {
+        ClassLoader cl = schemaRule.generateAndCompile("/schema/allOf/allOfSingleRef.json", "com.example");
+        Class<?> type = cl.loadClass("com.example.AllOfSingleRef");
+
+        // "colour" is a ref to an enum, with a "default" beside the allOf
+        Object colour = type.getMethod("getColour").invoke(type.getDeclaredConstructor().newInstance());
+
+        assertThat(colour.getClass().isEnum(), is(true));
+        assertThat(colour, hasToString("green"));
+    }
+
+    @Test
+    public void keywordsInsideAPropertyLevelAllOfApplyToTheProperty() throws Exception {
+        ClassLoader cl = schemaRule.generateAndCompile("/schema/allOf/allOfPropertyKeywords.json", "com.example",
+                config("includeJsr303Annotations", true));
+        Class<?> type = cl.loadClass("com.example.AllOfPropertyKeywords");
+
+        Field code = type.getDeclaredField("code");
+        assertThat(code.getType(), is(equalTo(String.class)));
+
+        // "minLength", "pattern" and "default" are all declared by a member of the allOf
+        List<String> annotations = stream(code.getAnnotations()).map(a -> a.annotationType().getSimpleName()).collect(toList());
+        assertThat(annotations, hasItems("Size", "Pattern"));
+
+        assertThat(type.getMethod("getCode").invoke(type.getDeclaredConstructor().newInstance()), is("ab"));
+    }
+
+    @Test
+    public void allOfOfEnumsKeepsOnlyTheValuesThatEveryMemberAllows() throws Exception {
+        ClassLoader cl = schemaRule.generateAndCompile("/schema/allOf/allOfIntersectingEnums.json", "com.example");
+        Class<?> type = cl.loadClass("com.example.AllOfIntersectingEnums");
+
+        assertThat(type.isEnum(), is(true));
+        assertThat(stream(type.getEnumConstants()).map(Object::toString).collect(toList()), contains("green", "blue"));
+    }
+
+    private static Class<?> itemType(Class<?> type, String listProperty) throws Exception {
+        ParameterizedType listType = (ParameterizedType) type.getDeclaredField(listProperty).getGenericType();
+        return (Class<?>) listType.getActualTypeArguments()[0];
     }
 
 }

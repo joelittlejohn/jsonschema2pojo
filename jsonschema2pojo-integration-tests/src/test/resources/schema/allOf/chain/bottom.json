@@ -1,0 +1,8 @@
+{
+    "type": "object",
+    "properties": {
+        "fromBottom": {
+            "type": "string"
+        }
+    }
+}

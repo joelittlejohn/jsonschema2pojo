@@ -1,0 +1,15 @@
+{
+    "extends": {
+        "$ref": "base.json"
+    },
+    "allOf": [
+        {
+            "type": "object",
+            "properties": {
+                "extraProperty": {
+                    "type": "integer"
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,14 @@
+{
+    "allOf": [
+        {
+            "$ref": "base.json"
+        },
+        {
+            "properties": {
+                "extra": {
+                    "type": "string"
+                }
+            }
+        }
+    ]
+}

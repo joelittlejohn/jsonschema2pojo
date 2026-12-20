@@ -1,0 +1,43 @@
+{
+    "type": "object",
+    "properties": {
+        "person": {
+            "$ref": "#/definitions/person"
+        },
+        "office": {
+            "$ref": "#/definitions/address"
+        }
+    },
+    "definitions": {
+        "named": {
+            "type": "object",
+            "properties": {
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "address": {
+            "type": "object",
+            "properties": {
+                "street": {
+                    "type": "string"
+                }
+            }
+        },
+        "person": {
+            "allOf": [
+                {
+                    "$ref": "#/definitions/named"
+                },
+                {
+                    "properties": {
+                        "home": {
+                            "$ref": "#/definitions/address"
+                        }
+                    }
+                }
+            ]
+        }
+    }
+}
