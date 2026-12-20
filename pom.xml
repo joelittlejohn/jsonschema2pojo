@@ -52,11 +52,11 @@
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <java.version>17</java.version>
         <gradle-api.version>8.11.1</gradle-api.version>
-        <gson.version>2.13.2</gson.version>
+        <gson.version>2.15.0</gson.version>
         <moshi.version>1.15.2</moshi.version>
-        <jackson.version>2.21.0</jackson.version>
-        <mockito.version>5.21.0</mockito.version>
-        <jackson3.version>3.0.2</jackson3.version>
+        <jackson.version>2.23.1</jackson.version>
+        <mockito.version>5.25.0</mockito.version>
+        <jackson3.version>3.3.1</jackson3.version>
         <maven.plugin.plugin.version>3.15.2</maven.plugin.plugin.version>
         <argLine />
     </properties>
@@ -385,7 +385,7 @@
             <dependency>
                 <groupId>org.junit</groupId>
                 <artifactId>junit-bom</artifactId>
-                <version>5.13.4</version>
+                <version>6.1.3</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
@@ -406,7 +406,7 @@
             <dependency>
                 <groupId>net.bytebuddy</groupId>
                 <artifactId>byte-buddy-parent</artifactId>
-                <version>1.18.4</version>
+                <version>1.18.17</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
@@ -453,13 +453,13 @@
             <dependency>
                 <groupId>commons-codec</groupId>
                 <artifactId>commons-codec</artifactId>
-                <version>1.21.0</version>
+                <version>1.23.0</version>
                 <scope>test</scope>
             </dependency>
             <dependency>
                 <groupId>commons-io</groupId>
                 <artifactId>commons-io</artifactId>
-                <version>2.21.0</version>
+                <version>2.22.0</version>
             </dependency>
             <dependency>
                 <groupId>org.apache.commons</groupId>
@@ -469,7 +469,7 @@
             <dependency>
                 <groupId>org.apache.commons</groupId>
                 <artifactId>commons-lang3</artifactId>
-                <version>3.20.0</version>
+                <version>3.22.0</version>
             </dependency>
             <dependency>
                 <groupId>javax.annotation</groupId>
@@ -489,23 +489,23 @@
             <dependency>
                 <groupId>joda-time</groupId>
                 <artifactId>joda-time</artifactId>
-                <version>2.14.0</version>
+                <version>2.15.2</version>
             </dependency>
             <dependency>
                 <groupId>org.slf4j</groupId>
                 <artifactId>slf4j-api</artifactId>
-                <version>2.0.17</version>
+                <version>2.0.20</version>
             </dependency>
             <dependency>
                 <groupId>org.slf4j</groupId>
                 <artifactId>slf4j-simple</artifactId>
-                <version>2.0.17</version>
+                <version>2.0.20</version>
                 <scope>test</scope>
             </dependency>
             <dependency>
-                <groupId>com.github.tomakehurst</groupId>
-                <artifactId>wiremock-jre8</artifactId>
-                <version>2.35.2</version>
+                <groupId>org.wiremock</groupId>
+                <artifactId>wiremock</artifactId>
+                <version>3.13.3</version>
                 <scope>test</scope>
                 <exclusions>
                     <exclusion>
@@ -570,13 +570,13 @@
             <dependency>
                 <groupId>org.hibernate.validator</groupId>
                 <artifactId>hibernate-validator</artifactId>
-                <version>9.1.0.Final</version>
+                <version>9.2.0.Final</version>
                 <scope>test</scope>
             </dependency>
             <dependency>
-                <groupId>org.glassfish</groupId>
-                <artifactId>jakarta.el</artifactId>
-                <version>4.0.2</version>
+                <groupId>org.glassfish.expressly</groupId>
+                <artifactId>expressly</artifactId>
+                <version>6.0.0</version>
                 <scope>test</scope>
             </dependency>
             <dependency>
@@ -588,7 +588,7 @@
             <dependency>
                <groupId>org.robolectric</groupId>
                <artifactId>robolectric</artifactId>
-               <version>4.16.1</version>
+               <version>4.18.1</version>
                <exclusions>
                    <exclusion>
                        <groupId>junit</groupId>
