@@ -29,5 +29,5 @@ jobs:
         run: ./mvnw verify -B
       - name: Verify jsonschema2pojo-gradle-plugin integration tests
         run: |
-          ./mvnw -U -B install -DskipTests -Dmaven.javadoc.skip -Dmaven.site.skip -pl jsonschema2pojo-gradle-plugin -am
+          ./mvnw -U -B install -DskipTests -DskipITs -Dmaven.javadoc.skip -Dmaven.site.skip -pl jsonschema2pojo-gradle-plugin -am
           ./mvnw -U -B install -pl jsonschema2pojo-gradle-plugin
