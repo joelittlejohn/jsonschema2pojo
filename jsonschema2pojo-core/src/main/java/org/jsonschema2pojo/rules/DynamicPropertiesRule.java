@@ -211,9 +211,9 @@ public class DynamicPropertiesRule implements Rule<JDefinedClass, JDefinedClass>
         JBlock notFound = body._if(JOp.not(invoke(internalSetMethod).arg(nameParam).arg(valueParam)))._then();
 
         // if we have additional properties, then put value.
-        JMethod getAdditionalProperties = jclass.getMethod("getAdditionalProperties", new JType[] {});
+        JMethod getAdditionalProperties = jclass.getMethod("getAdditionalProperties", new JType[0]);
         if (getAdditionalProperties != null) {
-            JType additionalPropertiesType = ((JClass) (getAdditionalProperties.type())).getTypeParameters().get(1);
+            JType additionalPropertiesType = ((JClass) getAdditionalProperties.type()).getTypeParameters().get(1);
             notFound.add(invoke(getAdditionalProperties).invoke("put").arg(nameParam)
                     .arg(cast(additionalPropertiesType, valueParam)));
         }
@@ -238,9 +238,9 @@ public class DynamicPropertiesRule implements Rule<JDefinedClass, JDefinedClass>
         JBlock notFound = body._if(JOp.not(invoke(internalSetMethod).arg(nameParam).arg(valueParam)))._then();
 
         // if we have additional properties, then put value.
-        JMethod getAdditionalProperties = jclass.getMethod("getAdditionalProperties", new JType[] {});
+        JMethod getAdditionalProperties = jclass.getMethod("getAdditionalProperties", new JType[0]);
         if (getAdditionalProperties != null) {
-            JType additionalPropertiesType = ((JClass) (getAdditionalProperties.type())).getTypeParameters().get(1);
+            JType additionalPropertiesType = ((JClass) getAdditionalProperties.type()).getTypeParameters().get(1);
             notFound.add(invoke(getAdditionalProperties).invoke("put").arg(nameParam)
                     .arg(cast(additionalPropertiesType, valueParam)));
         }

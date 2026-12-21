@@ -1,0 +1,83 @@
+name: Infer
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  infer:
+    runs-on: ubuntu-latest
+    name: Facebook Infer Static Analysis
+    steps:
+      - name: Setup Maven Action
+        uses: s4u/setup-maven-action@5d4481650d2563723ad6c5e8f009ac8fd746e3e8 # v1.22.0
+        with:
+          checkout-fetch-depth: 0
+          java-version: 17
+          java-distribution: temurin
+      - name: Install Infer
+        run: |
+          VERSION=v1.2.0
+          # Upstream publishes no checksums, so this is the SHA-256 of the tarball
+          # as downloaded on 2026-12-21. Update it by hand along with VERSION.
+          SHA256=21504063fb3a1dbc7919f34dc6e50ca0d35f50b996d91deb7b8bea8243d52d82
+          TARBALL="${RUNNER_TEMP}/infer-linux-x86_64-${VERSION}.tar.xz"
+          curl -fsSL -o "${TARBALL}" "https://github.com/facebook/infer/releases/download/${VERSION}/infer-linux-x86_64-${VERSION}.tar.xz"
+          echo "${SHA256}  ${TARBALL}" | sha256sum --check --strict
+          sudo tar -xJ -C /opt -f "${TARBALL}"
+          rm "${TARBALL}"
+          echo "/opt/infer-linux-x86_64-${VERSION}/bin" >> "$GITHUB_PATH"
+      - name: Build project
+        run: ./mvnw compile -B -DskipTests -pl jsonschema2pojo-core,jsonschema2pojo-cli,jsonschema2pojo-maven-plugin -am
+      - name: Resolve classpaths
+        run: |
+          ./mvnw dependency:build-classpath -B -pl jsonschema2pojo-core -Dmdep.outputFile=target/cp.txt
+          ./mvnw dependency:build-classpath -B -pl jsonschema2pojo-cli -Dmdep.outputFile=target/cp.txt
+          ./mvnw dependency:build-classpath -B -pl jsonschema2pojo-maven-plugin -Dmdep.outputFile=target/cp.txt
+      - name: Infer capture
+        run: |
+          infer capture -- javac -source 17 -target 17 \
+            -cp "$(cat jsonschema2pojo-core/target/cp.txt)" \
+            -d jsonschema2pojo-core/target/classes \
+            $(find jsonschema2pojo-core/src/main/java -name '*.java')
+
+          infer capture --continue -- javac -source 17 -target 17 \
+            -cp "$(cat jsonschema2pojo-cli/target/cp.txt):jsonschema2pojo-core/target/classes" \
+            -d jsonschema2pojo-cli/target/classes \
+            $(find jsonschema2pojo-cli/src/main/java -name '*.java')
+
+          infer capture --continue -- javac -source 17 -target 17 \
+            -cp "$(cat jsonschema2pojo-maven-plugin/target/cp.txt):jsonschema2pojo-core/target/classes" \
+            -d jsonschema2pojo-maven-plugin/target/classes \
+            $(find jsonschema2pojo-maven-plugin/src/main/java -name '*.java')
+      - name: Infer analyze
+        run: infer analyze
+      - name: Post results to job summary
+        if: always()
+        run: |
+          if [ -f infer-out/report.json ]; then
+            ISSUE_COUNT=$(jq length infer-out/report.json)
+            if [ "$ISSUE_COUNT" -gt 0 ]; then
+              echo "## Infer found $ISSUE_COUNT issue(s)" >> "$GITHUB_STEP_SUMMARY"
+              echo "" >> "$GITHUB_STEP_SUMMARY"
+              jq -r '.[] | "### \(.severity): \(.bug_type)\n**\(.file):\(.line)** — `\(.procedure)`\n\n\(.qualifier)\n"' infer-out/report.json >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "## Infer: no issues found" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          else
+            echo "## Infer: no report generated" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Upload Infer report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: infer-report
+          path: infer-out/
