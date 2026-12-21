@@ -9,6 +9,9 @@ on:
       - master
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   buildTest:
     name: JDK ${{ matrix.version.java }} | Example Gradle (Android)
@@ -19,19 +22,19 @@ jobs:
           - { java: 17,  gradle: '8.14.9' }
     steps:
       - name: Setup Maven Action
-        uses: s4u/setup-maven-action@v1.22.0
+        uses: s4u/setup-maven-action@5d4481650d2563723ad6c5e8f009ac8fd746e3e8 # v1.22.0
         with:
           checkout-fetch-depth: 0
           java-version: ${{ matrix.version.java }}
           java-distribution: temurin
       - name: Install Android SDK
-        uses: malinskiy/action-android/install-sdk@release/0.1.7
+        uses: malinskiy/action-android/install-sdk@fa103ef30331e95f266418a6a97e98f61f626887 # 0.1.7
       - name: Install Android SDK platform 34
         run: sdkmanager "platforms;android-34"
       - name: Install latest jsonschema2pojo SNAPSHOT
         run: ./mvnw -U -B install -DskipTests -DskipITs -Dmaven.javadoc.skip -Dmaven.site.skip
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v5
+        uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
         with:
           gradle-version: ${{ matrix.version.gradle }}
       - name: Build Gradle example (Android)
