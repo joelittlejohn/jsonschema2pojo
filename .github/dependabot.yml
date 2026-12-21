@@ -7,23 +7,35 @@ updates:
     directory: "/"
     schedule:
       interval: "monthly"
+    cooldown:
+      default-days: 7
   - package-ecosystem: "maven"
     directory: "/"
     schedule:
       interval: "monthly"
+    cooldown:
+      default-days: 7
   - package-ecosystem: "gradle"
     directory: "/jsonschema2pojo-gradle-plugin"
     schedule:
       interval: "monthly"
+    cooldown:
+      default-days: 7
   - package-ecosystem: "gradle"
     directory: "/jsonschema2pojo-gradle-plugin/example/android"
     schedule:
       interval: "monthly"
+    cooldown:
+      default-days: 7
   - package-ecosystem: "gradle"
     directory: "/jsonschema2pojo-gradle-plugin/example/java"
     schedule:
       interval: "monthly"
+    cooldown:
+      default-days: 7
   - package-ecosystem: "maven"
     directory: "/jsonschema2pojo-maven-plugin/example"
     schedule:
       interval: "monthly"
+    cooldown:
+      default-days: 7
