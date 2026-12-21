@@ -9,13 +9,16 @@ on:
       - master
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   infer:
     runs-on: ubuntu-latest
     name: Facebook Infer Static Analysis
     steps:
       - name: Setup Maven Action
-        uses: s4u/setup-maven-action@v1.19.0
+        uses: s4u/setup-maven-action@5d4481650d2563723ad6c5e8f009ac8fd746e3e8 # v1.22.0
         with:
           checkout-fetch-depth: 0
           java-version: 17
@@ -23,7 +26,14 @@ jobs:
       - name: Install Infer
         run: |
           VERSION=v1.2.0
-          curl -sSL "https://github.com/facebook/infer/releases/download/${VERSION}/infer-linux-x86_64-${VERSION}.tar.xz" | sudo tar -xJ -C /opt
+          # Upstream publishes no checksums, so this is the SHA-256 of the tarball
+          # as downloaded on 2026-12-21. Update it by hand along with VERSION.
+          SHA256=21504063fb3a1dbc7919f34dc6e50ca0d35f50b996d91deb7b8bea8243d52d82
+          TARBALL="${RUNNER_TEMP}/infer-linux-x86_64-${VERSION}.tar.xz"
+          curl -fsSL -o "${TARBALL}" "https://github.com/facebook/infer/releases/download/${VERSION}/infer-linux-x86_64-${VERSION}.tar.xz"
+          echo "${SHA256}  ${TARBALL}" | sha256sum --check --strict
+          sudo tar -xJ -C /opt -f "${TARBALL}"
+          rm "${TARBALL}"
           echo "/opt/infer-linux-x86_64-${VERSION}/bin" >> "$GITHUB_PATH"
       - name: Build project
         run: ./mvnw compile -B -DskipTests -pl jsonschema2pojo-core,jsonschema2pojo-cli,jsonschema2pojo-maven-plugin -am
@@ -67,7 +77,7 @@ jobs:
           fi
       - name: Upload Infer report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: infer-report
           path: infer-out/

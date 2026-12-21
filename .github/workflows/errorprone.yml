@@ -9,13 +9,16 @@ on:
     branches:
       - master
 
+permissions:
+  contents: read
+
 jobs:
   errorprone:
     runs-on: ubuntu-latest
     name: Error Prone Analysis
     steps:
       - name: Setup Maven Action
-        uses: s4u/setup-maven-action@v1.18.0
+        uses: s4u/setup-maven-action@5d4481650d2563723ad6c5e8f009ac8fd746e3e8 # v1.22.0
         with:
           checkout-fetch-depth: 0
           java-version: 17
