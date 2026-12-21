@@ -1,0 +1,35 @@
+---
+name: zizmor
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+    branches:
+      - master
+  workflow_dispatch:
+
+# The job only reads the repository, so the token gets no permissions beyond
+# that. This also means the check behaves the same for pull requests from forks.
+permissions: {}
+
+jobs:
+  zizmor:
+    runs-on: ubuntu-latest
+    name: zizmor Analysis
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Audits the workflows in .github/workflows and .github/dependabot.yml.
+      # Findings are reported as annotations and fail the job, rather than
+      # being uploaded to the repository's code scanning alerts.
+      - name: Run zizmor
+        uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+        with:
+          advanced-security: false
+          annotations: true
