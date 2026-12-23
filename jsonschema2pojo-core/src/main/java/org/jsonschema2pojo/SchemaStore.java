@@ -105,6 +105,9 @@ public class SchemaStore {
             path = stripEnd(path, "#?&/");
         }
 
+        // property names are matched against the schema content as they are, so keep the path from before the encoding
+        final String unencodedPath = path;
+
         // encode the fragment for any funny characters
         if (path.contains("#")) {
             String pathExcludingFragment = substringBefore(path, "#");
@@ -135,7 +138,7 @@ public class SchemaStore {
             if (schemas.containsKey(id)) {
                 return schemas.get(id);
             } else {
-                Schema schema = new Schema(id, fragmentResolver.resolve(parentContent, path, refFragmentPathDelimiters), parent.getGrandParent());
+                Schema schema = new Schema(id, fragmentResolver.resolve(parentContent, unencodedPath, refFragmentPathDelimiters), parent.getGrandParent());
                 schemas.put(id, schema);
                 return schema;
             }

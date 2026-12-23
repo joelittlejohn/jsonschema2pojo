@@ -275,4 +275,27 @@ public class JsonTypesIT {
 
     }
 
+    @Test
+    public void propertyNamesCanContainSpacesAndPercentSigns() throws Exception {
+
+        final String filePath = filePath("specialCharactersInPropertyNames");
+        ClassLoader resultsClassLoader = schemaRule.generateAndCompile(filePath, "com.example", config("sourceType", format));
+
+        Class<?> generatedType = resultsClassLoader.loadClass("com.example.SpecialCharactersInPropertyNames");
+        Class<?> homeAddressType = resultsClassLoader.loadClass("com.example.HomeAddress");
+        Class<?> phoneNumberType = resultsClassLoader.loadClass("com.example.PhoneNumber");
+
+        Object deserializedValue = objectMapper.readValue(this.getClass().getResourceAsStream(filePath), generatedType);
+
+        assertThat(generatedType.getMethod("getFirstName").invoke(deserializedValue), is("Ann"));
+        assertThat(generatedType.getMethod("getDiscount").invoke(deserializedValue), is(5));
+
+        Object homeAddress = generatedType.getMethod("getHomeAddress").invoke(deserializedValue);
+        assertThat(homeAddressType.getMethod("getPostCode").invoke(homeAddress), is("AB1 2CD"));
+
+        List<?> phoneNumbers = (List<?>) generatedType.getMethod("getPhoneNumbers").invoke(deserializedValue);
+        assertThat(phoneNumberType.getMethod("getDialCode").invoke(phoneNumbers.get(0)), is(44));
+
+    }
+
 }

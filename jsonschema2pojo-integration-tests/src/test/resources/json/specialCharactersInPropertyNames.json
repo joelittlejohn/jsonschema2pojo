@@ -1,0 +1,10 @@
+{
+    "first name" : "Ann",
+    "home address" : {
+        "post code" : "AB1 2CD"
+    },
+    "phone numbers" : [
+        { "dial code" : 44 }
+    ],
+    "discount %" : 5
+}
