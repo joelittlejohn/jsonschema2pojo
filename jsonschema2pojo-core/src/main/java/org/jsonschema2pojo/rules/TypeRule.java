@@ -21,12 +21,10 @@ import static org.jsonschema2pojo.util.TypeUtil.*;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
-import java.util.List;
-import java.util.stream.Collectors;
-import java.util.stream.StreamSupport;
 
 import org.jsonschema2pojo.GenerationConfig;
 import org.jsonschema2pojo.Schema;
+import org.jsonschema2pojo.util.SchemaUtil;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.sun.codemodel.JClassContainer;
@@ -39,8 +37,6 @@ import com.sun.codemodel.JType;
  * @see <a href= "http://tools.ietf.org/html/draft-zyp-json-schema-03#section-5.1">http:/ /tools.ietf.org/html/draft-zyp-json-schema-03#section-5.1</a>
  */
 public class TypeRule implements Rule<JClassContainer, JType> {
-
-  private static final String DEFAULT_TYPE_NAME = "any";
 
   private final RuleFactory ruleFactory;
 
@@ -77,7 +73,7 @@ public class TypeRule implements Rule<JClassContainer, JType> {
   @Override
   public JType apply(String nodeName, JsonNode node, JsonNode parent, JClassContainer jClassContainer, Schema schema) {
 
-    String propertyTypeName = getTypeName(node);
+    String propertyTypeName = SchemaUtil.getTypeName(node);
 
     JType type;
 
@@ -121,26 +117,6 @@ public class TypeRule implements Rule<JClassContainer, JType> {
     type = ruleFactory.getValidRule().apply(nodeName, node, parent, type, schema);
 
     return type;
-  }
-
-  private String getTypeName(JsonNode node) {
-    if (node.has("type")) {
-      final JsonNode typeNode = node.get("type");
-      if (typeNode.isArray() && typeNode.size() > 0) {
-        final List<String> typeValues = StreamSupport.stream(typeNode.spliterator(), false)
-                .map(JsonNode::asText)
-                .filter(n -> !"null".equals(n))
-                .collect(Collectors.toList());
-
-        if (typeValues.size() == 1) {
-            return typeValues.get(0);
-        }
-      } else if (typeNode.isTextual()) {
-          return typeNode.asText();
-      }
-    }
-
-    return DEFAULT_TYPE_NAME;
   }
 
   private JType unboxIfNecessary(JType type, GenerationConfig config) {
