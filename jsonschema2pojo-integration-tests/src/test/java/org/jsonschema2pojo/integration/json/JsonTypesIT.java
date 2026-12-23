@@ -252,6 +252,27 @@ public class JsonTypesIT {
     }
 
     @Test
+    public void arrayItemsWithDifferentNumberTypesUseTheWidestType() throws Exception {
+
+        final String filePath = filePath("mixedNumbers");
+        ClassLoader resultsClassLoader = schemaRule.generateAndCompile(filePath, "com.example", config("sourceType", format));
+        Class<?> genType = resultsClassLoader.loadClass("com.example.MixedNumbers");
+        Class<?> itemType = resultsClassLoader.loadClass("com.example.Item");
+
+        assertThat(itemType.getMethod("getCount").getReturnType(), is(equalTo(Integer.class)));
+
+        Object deserializedValue = objectMapper.readValue(this.getClass().getResourceAsStream(filePath), genType);
+
+        List<?> items = (List<?>) genType.getMethod("getItems").invoke(deserializedValue);
+        assertThat(itemType.getMethod("getPrice").invoke(items.get(1)), is(2.5d));
+        assertThat(itemType.getMethod("getId").invoke(items.get(0)), is(21474836470L));
+        assertThat(itemType.getMethod("getRatio").invoke(items.get(0)), is(0.5d));
+
+        assertThat(genType.getMethod("getDecimals").invoke(deserializedValue), is(asList(1d, null, 21474836470d, 2.5d, 3d)));
+        assertThat(genType.getMethod("getLongs").invoke(deserializedValue), is(asList(1L, 21474836470L, 2L)));
+    }
+
+    @Test
     public void propertiesWithSameNameOnDifferentObjects() throws Exception {
 
         final String filePath = "/" + format + "/propertiesSameName";

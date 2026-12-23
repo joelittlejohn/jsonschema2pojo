@@ -92,6 +92,12 @@ public class SchemaGenerator {
 
             JsonNode exampleItem = exampleArray.get(0).isObject() ? mergeArrayItems(exampleArray) : exampleArray.get(0);
 
+            if (exampleItem.isNumber()) {
+                for (JsonNode item : exampleArray) {
+                    exampleItem = item.isNumber() ? widestNumber(exampleItem, item) : exampleItem;
+                }
+            }
+
             schema.set("items", schemaFromExample(exampleItem));
         }
 
@@ -131,6 +137,9 @@ public class SchemaGenerator {
                 } else if (targetValue.isArray() && updateValue.isArray()) {
                     // Both values are arrays: concatenate them to be merged later
                     ((ArrayNode) targetValue).addAll((ArrayNode) updateValue);
+                } else if (targetValue.isNumber() && updateValue.isNumber()) {
+                    // Both values are numbers: keep the one with the widest type
+                    targetNode.set(fieldName, widestNumber(targetValue, updateValue));
                 } else if (!updateValue.isNull()) {
                     // Values have different types and new value is not null: use the one from the update node
                     targetNode.set(fieldName, updateValue);
@@ -141,12 +150,22 @@ public class SchemaGenerator {
         return targetNode;
     }
 
+    private JsonNode widestNumber(JsonNode first, JsonNode second) {
+        if (first.isInt()) {
+            return second;
+        } else if (first.isLong()) {
+            return second.isInt() ? first : second;
+        } else {
+            return first;
+        }
+    }
+
     private ObjectNode simpleTypeSchema(JsonNode exampleValue) {
         if (exampleValue.isNull()) {
             return objectMapper.createObjectNode().putNull("type");
         } else if (exampleValue.isLong()) {
             // longs are 'integers' in schema terms
-            return objectMapper.createObjectNode().put("type", "integer").put("minimum", Long.MAX_VALUE);
+            return objectMapper.createObjectNode().put("type", "integer").put("minimum", Long.MIN_VALUE);
         } else if (exampleValue.isInt()) {
             return objectMapper.createObjectNode().put("type", "integer");
         } else if (exampleValue.isTextual()) {

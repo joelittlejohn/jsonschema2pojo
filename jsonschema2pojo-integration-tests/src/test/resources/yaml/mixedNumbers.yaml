@@ -1,0 +1,11 @@
+items:
+  - price: 1
+    id: 21474836470
+    ratio: 0.5
+    count: 1
+  - price: 2.5
+    id: 1
+    ratio: 21474836470
+    count: 2
+decimals: [1, null, 21474836470, 2.5, 3]
+longs: [1, 21474836470, 2]
