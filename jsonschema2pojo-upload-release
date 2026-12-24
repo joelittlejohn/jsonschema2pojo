@@ -110,6 +110,32 @@ if [[ -n "$TOKEN_SCOPES" ]] && ! echo "$TOKEN_SCOPES" | grep -qE '[ ,](repo|publ
     exit 1
 fi
 
+# docs, wiki and README changes are pushed over SSH, and the release is built from the tag
+if [[ -z "$(git ls-remote --tags git@github.com:joelittlejohn/jsonschema2pojo.git "refs/tags/jsonschema2pojo-$VERSION")" ]]; then
+    echo "Tag jsonschema2pojo-$VERSION was not found at git@github.com:joelittlejohn/jsonschema2pojo.git (no SSH access to GitHub, or $VERSION has not been released yet)"
+    exit 1
+fi
+
+if [[ -n "$OLD_VERSION" && -z "$(git ls-remote --heads git@github.com:joelittlejohn/jsonschema2pojo.wiki.git master)" ]]; then
+    echo "Cannot read git@github.com:joelittlejohn/jsonschema2pojo.wiki.git over SSH"
+    exit 1
+fi
+
+# everything this script downloads must already be on Maven Central
+MAVEN_CENTRAL=https://repo1.maven.org/maven2/org/jsonschema2pojo
+for RELEASE_FILE in \
+        jsonschema2pojo/$VERSION/jsonschema2pojo-$VERSION-javadoc.jar \
+        jsonschema2pojo-cli/$VERSION/jsonschema2pojo-cli-$VERSION.jar \
+        jsonschema2pojo-cli/$VERSION/jsonschema2pojo-cli-$VERSION.bat \
+        jsonschema2pojo-cli/$VERSION/jsonschema2pojo-cli-$VERSION.sh \
+        jsonschema2pojo-cli/$VERSION/jsonschema2pojo-cli-$VERSION.pom \
+        jsonschema2pojo-maven-plugin/$VERSION/jsonschema2pojo-maven-plugin-$VERSION-site.jar; do
+    if ! curl -sfIL -A NoSuchBrowser/1.0 -o /dev/null "$MAVEN_CENTRAL/$RELEASE_FILE"; then
+        echo "Not on Maven Central: $MAVEN_CENTRAL/$RELEASE_FILE (has the deployment been published in the Central Portal?)"
+        exit 1
+    fi
+done
+
 # create a new, private temporary directory for this release
 RELEASE_TMP=$(mktemp -d "$TMP_ROOT/jsonschema2pojo-release.XXXXXX")
 
