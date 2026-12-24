@@ -123,3 +123,6 @@
 * Oliver Granseier
 * Diego Granados
 * Laurent Almeras
+* Andy Boothe
+* Thierry Moisan
+* Claniel

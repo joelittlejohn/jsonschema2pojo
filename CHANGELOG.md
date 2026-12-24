@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.3.4
+* Resolve property names with spaces when the schema has no id ([#1833](https://github.com/joelittlejohn/jsonschema2pojo/pull/1833))
+* Neutralise unicode escapes when schema text is written to Javadoc ([#1831](https://github.com/joelittlejohn/jsonschema2pojo/pull/1831))
+* Exclude macOS metadata from the release tarball ([#1830](https://github.com/joelittlejohn/jsonschema2pojo/pull/1830))
+* **Detect targetVersion from maven-compiler-plugin configuration ([#1829](https://github.com/joelittlejohn/jsonschema2pojo/pull/1829))**
+* Dependency and Maven plugin upgrades ([#1828](https://github.com/joelittlejohn/jsonschema2pojo/pull/1828))
+* Update CLI Java target default to 8 ([#1827](https://github.com/joelittlejohn/jsonschema2pojo/pull/1827))
+* Update javaparser dependency used for parsing Java types given as text ([#1826](https://github.com/joelittlejohn/jsonschema2pojo/pull/1826))
+* Apply '@Valid' to properties with "existingJavaType" ([#1825](https://github.com/joelittlejohn/jsonschema2pojo/pull/1825))
+* Remove 'setTargetLangauge' method left over from removing scala support ([#1817](https://github.com/joelittlejohn/jsonschema2pojo/pull/1817))
+* Apply '@Valid' to properties with "existingJavaType" ([#1781](https://github.com/joelittlejohn/jsonschema2pojo/pull/1781))
+* Remove use of deprecated ObjectMapper::readTree(URL) ([#1780](https://github.com/joelittlejohn/jsonschema2pojo/pull/1780))
+* Fix JLS 9.7.4 type-use annotation placement when using validation annotations ([#1778](https://github.com/joelittlejohn/jsonschema2pojo/pull/1778))
+* Fix ValidRule::isMap causing IndexOutOfBoundsException when field type is java.lang.Object ([#1777](https://github.com/joelittlejohn/jsonschema2pojo/pull/1777))
+* Fix missing JSR303 size annotations on array types ([#1670](https://github.com/joelittlejohn/jsonschema2pojo/pull/1670))
+* Make equals and hashCode generation deterministic (order of expressions) ([#1578](https://github.com/joelittlejohn/jsonschema2pojo/pull/1578))
+
 ## 1.3.3
 * Support type-use annotations for map value validation (Map<String, @Valid T>) ([#1774](https://github.com/joelittlejohn/jsonschema2pojo/pull/1774))
 * Ignore null values when generating item type from array examples ([#1772](https://github.com/joelittlejohn/jsonschema2pojo/pull/1772))
