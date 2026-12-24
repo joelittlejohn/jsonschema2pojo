@@ -90,9 +90,11 @@ public class SchemaGenerator {
 
         if (exampleArray.size() > 0) {
 
-            JsonNode exampleItem = exampleArray.get(0).isObject() ? mergeArrayItems(exampleArray) : exampleArray.get(0);
+            JsonNode exampleItem = firstNonNullItem(exampleArray);
 
-            if (exampleItem.isNumber()) {
+            if (exampleItem.isObject()) {
+                exampleItem = mergeArrayItems(exampleArray);
+            } else if (exampleItem.isNumber()) {
                 for (JsonNode item : exampleArray) {
                     exampleItem = item.isNumber() ? widestNumber(exampleItem, item) : exampleItem;
                 }
@@ -102,6 +104,15 @@ public class SchemaGenerator {
         }
 
         return schema;
+    }
+
+    private JsonNode firstNonNullItem(JsonNode exampleArray) {
+        for (JsonNode item : exampleArray) {
+            if (!item.isNull()) {
+                return item;
+            }
+        }
+        return exampleArray.get(0);
     }
 
     private JsonNode mergeArrayItems(JsonNode exampleArray) {
