@@ -77,6 +77,12 @@ if [[ ! -x "$MVNW" ]]; then
     exit 1
 fi
 
+# commits are made in new clones, which only see the git identity from the user's own (not a repository's) config
+if [[ -z "$(cd "$TMP_ROOT" && git config --get user.name)" || -z "$(cd "$TMP_ROOT" && git config --get user.email)" ]]; then
+    echo "git has no user.name or user.email (set them with 'git config --global')"
+    exit 1
+fi
+
 # create a new, private temporary directory for this release
 RELEASE_TMP=$(mktemp -d "$TMP_ROOT/jsonschema2pojo-release.XXXXXX")
 
