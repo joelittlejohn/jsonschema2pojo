@@ -83,6 +83,19 @@ if [[ -z "$(cd "$TMP_ROOT" && git config --get user.name)" || -z "$(cd "$TMP_ROO
     exit 1
 fi
 
+# the Gradle plugin is published to the Gradle Plugin Portal, which needs credentials
+GRADLE_PROPERTIES="${GRADLE_USER_HOME:-$HOME/.gradle}/gradle.properties"
+
+has_gradle_property() {
+    [[ -f "$GRADLE_PROPERTIES" ]] && grep -qE "^[[:space:]]*$1([[:space:]]*[=:]|[[:space:]])[[:space:]]*[^[:space:]]" "$GRADLE_PROPERTIES"
+}
+
+if [[ -z "$GRADLE_PUBLISH_KEY" || -z "$GRADLE_PUBLISH_SECRET" ]] &&
+        ! { has_gradle_property 'gradle\.publish\.key' && has_gradle_property 'gradle\.publish\.secret'; }; then
+    echo "No Gradle Plugin Portal credentials: put gradle.publish.key and gradle.publish.secret in $GRADLE_PROPERTIES (the API keys are on your profile page at https://plugins.gradle.org)"
+    exit 1
+fi
+
 # create a new, private temporary directory for this release
 RELEASE_TMP=$(mktemp -d "$TMP_ROOT/jsonschema2pojo-release.XXXXXX")
 
