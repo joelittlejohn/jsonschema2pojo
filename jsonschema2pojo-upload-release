@@ -37,13 +37,21 @@ fi
 
 OLD_VERSION=$1
 VERSION=$2
-WORKING_DIR=/tmp/jsonschema2pojo-$VERSION
 GITHUB_TOKEN=$3
 
-# recreate release dir
-rm -rf $WORKING_DIR
-mkdir -p $WORKING_DIR
-pushd $WORKING_DIR
+TMP_ROOT=${TMPDIR:-/tmp} # temporary files go in $TMPDIR when set, otherwise /tmp
+TMP_ROOT=${TMP_ROOT%/} # strip trailing slash
+
+# create a new, private temporary directory for this release
+RELEASE_TMP=$(mktemp -d "$TMP_ROOT/jsonschema2pojo-release.XXXXXX")
+
+# if anything fails, say where the files are so the release can be finished or cleaned up by hand
+trap 'if [[ $? -ne 0 ]]; then echo "Release failed. Files were left in $RELEASE_TMP"; fi' EXIT
+
+# the release archives are created from this directory, so its name is the top-level directory inside them
+WORKING_DIR=$RELEASE_TMP/jsonschema2pojo-$VERSION
+mkdir "$WORKING_DIR"
+pushd "$WORKING_DIR"
 
     # download artifacts
     wget -U NoSuchBrowser/1.0 https://repo1.maven.org/maven2/org/jsonschema2pojo/jsonschema2pojo/$VERSION/jsonschema2pojo-$VERSION-javadoc.jar
@@ -76,7 +84,7 @@ pushd $WORKING_DIR
 
         # extract javadocs to gh-pages
         mkdir -p javadocs/$VERSION
-        unzip $WORKING_DIR/jsonschema2pojo-$VERSION-javadoc.jar -d javadocs/$VERSION/
+        unzip "$WORKING_DIR/jsonschema2pojo-$VERSION-javadoc.jar" -d javadocs/$VERSION/
 
         # commit javadocs and push
         git add .
@@ -90,7 +98,7 @@ pushd $WORKING_DIR
 
         # extract plugin docs
         mkdir -p site/$VERSION
-        unzip $WORKING_DIR/jsonschema2pojo-maven-plugin-$VERSION-site.jar -d site/$VERSION/
+        unzip "$WORKING_DIR/jsonschema2pojo-maven-plugin-$VERSION-site.jar" -d site/$VERSION/
 
         # commit plugin docs and push
         git add .
@@ -163,7 +171,7 @@ pushd $WORKING_DIR
     RELEASE_PAGE=$(echo $RELEASE | jq -r .html_url)
 popd
 
-rm -rf $WORKING_DIR
+rm -rf "$RELEASE_TMP"
 
 echo Release complete. Next steps:
 echo    - Update release notes for $RELEASE_PAGE
