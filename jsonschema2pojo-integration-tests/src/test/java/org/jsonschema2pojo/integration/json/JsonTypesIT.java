@@ -66,6 +66,10 @@ public class JsonTypesIT {
         return "/" + format + "/" + baseName + "." + format;
     }
 
+    private static Type itemTypeOf(Class<?> type, String getter) throws Exception {
+        return ((ParameterizedType) type.getMethod(getter).getGenericReturnType()).getActualTypeArguments()[0];
+    }
+
     @Test
     public void simpleTypesInExampleAreMappedToCorrectJavaTypes() throws Exception {
 
@@ -249,6 +253,114 @@ public class JsonTypesIT {
         // Verify we can deserialize the array
         Object[] items = (Object[]) objectMapper.readValue(this.getClass().getResourceAsStream(filePath), Array.newInstance(arrayItemType, 0).getClass());
         assertThat(items.length, is(5));
+    }
+
+    @Test
+    public void arrayItemsWithDifferentNumberTypesUseTheWidestType() throws Exception {
+
+        final String filePath = filePath("mixedNumbers");
+        ClassLoader resultsClassLoader = schemaRule.generateAndCompile(filePath, "com.example", config("sourceType", format));
+        Class<?> genType = resultsClassLoader.loadClass("com.example.MixedNumbers");
+        Class<?> itemType = resultsClassLoader.loadClass("com.example.Item");
+
+        assertThat(itemType.getMethod("getCount").getReturnType(), is(equalTo(Integer.class)));
+
+        Object deserializedValue = objectMapper.readValue(this.getClass().getResourceAsStream(filePath), genType);
+
+        List<?> items = (List<?>) genType.getMethod("getItems").invoke(deserializedValue);
+        assertThat(itemType.getMethod("getPrice").invoke(items.get(1)), is(2.5d));
+        assertThat(itemType.getMethod("getId").invoke(items.get(0)), is(21474836470L));
+        assertThat(itemType.getMethod("getRatio").invoke(items.get(0)), is(0.5d));
+
+        assertThat(genType.getMethod("getDecimals").invoke(deserializedValue), is(asList(1d, null, 21474836470d, 2.5d, 3d)));
+        assertThat(genType.getMethod("getLongs").invoke(deserializedValue), is(asList(1L, 21474836470L, 2L)));
+    }
+
+    @Test
+    public void nullsInArrayAreIgnoredWhenFindingTheNumberType() throws Exception {
+
+        final String filePath = filePath("arrayWithNulls");
+        ClassLoader resultsClassLoader = schemaRule.generateAndCompile(filePath, "com.example", config("sourceType", format));
+        Class<?> genType = resultsClassLoader.loadClass("com.example.ArrayWithNulls");
+        Object deserializedValue = objectMapper.readValue(this.getClass().getResourceAsStream(filePath), genType);
+
+        assertThat(itemTypeOf(genType, "getIntegers"), is(equalTo((Type) Integer.class)));
+        assertThat(itemTypeOf(genType, "getLongs"), is(equalTo((Type) Long.class)));
+        assertThat(itemTypeOf(genType, "getDecimals"), is(equalTo((Type) Double.class)));
+
+        assertThat(genType.getMethod("getIntegers").invoke(deserializedValue), is(asList(null, 1, null, 2)));
+        assertThat(genType.getMethod("getLongs").invoke(deserializedValue), is(asList(null, 1L, 21474836470L)));
+        assertThat(genType.getMethod("getDecimals").invoke(deserializedValue), is(asList(null, null, 1d, null, 2.5d)));
+    }
+
+    @Test
+    public void nullBeforeStringInArrayIsIgnored() throws Exception {
+
+        final String filePath = filePath("arrayWithNulls");
+        ClassLoader resultsClassLoader = schemaRule.generateAndCompile(filePath, "com.example", config("sourceType", format));
+        Class<?> genType = resultsClassLoader.loadClass("com.example.ArrayWithNulls");
+        Object deserializedValue = objectMapper.readValue(this.getClass().getResourceAsStream(filePath), genType);
+
+        assertThat(itemTypeOf(genType, "getStrings"), is(equalTo((Type) String.class)));
+        assertThat(genType.getMethod("getStrings").invoke(deserializedValue), is(asList(null, "a", null)));
+    }
+
+    @Test
+    public void nullBeforeObjectsInArrayIsIgnored() throws Exception {
+
+        final String filePath = filePath("arrayWithNulls");
+        ClassLoader resultsClassLoader = schemaRule.generateAndCompile(filePath, "com.example", config("sourceType", format));
+        Class<?> genType = resultsClassLoader.loadClass("com.example.ArrayWithNulls");
+        Object deserializedValue = objectMapper.readValue(this.getClass().getResourceAsStream(filePath), genType);
+
+        Type itemType = itemTypeOf(genType, "getItems");
+        assertThat(itemType.getTypeName(), is("com.example.Item"));
+        assertThat(((Class<?>) itemType).getMethod("getCount").getReturnType(), is(equalTo(Double.class)));
+
+        List<?> items = (List<?>) genType.getMethod("getItems").invoke(deserializedValue);
+        assertThat(items.get(0), is(nullValue()));
+        assertThat(((Class<?>) itemType).getMethod("getCount").invoke(items.get(4)), is(2.5d));
+    }
+
+    @Test
+    public void nullBeforeArrayInArrayIsIgnored() throws Exception {
+
+        final String filePath = filePath("arrayWithNulls");
+        ClassLoader resultsClassLoader = schemaRule.generateAndCompile(filePath, "com.example", config("sourceType", format));
+        Class<?> genType = resultsClassLoader.loadClass("com.example.ArrayWithNulls");
+        Object deserializedValue = objectMapper.readValue(this.getClass().getResourceAsStream(filePath), genType);
+
+        assertThat(itemTypeOf(genType, "getArrays").getTypeName(), is("java.util.List<java.lang.Integer>"));
+        assertThat(genType.getMethod("getArrays").invoke(deserializedValue), is(asList(null, asList(null, 1), asList(2))));
+    }
+
+    @Test
+    public void nullsInArraysOfMergedObjectsAreIgnored() throws Exception {
+
+        final String filePath = filePath("arrayWithNulls");
+        ClassLoader resultsClassLoader = schemaRule.generateAndCompile(filePath, "com.example", config("sourceType", format));
+        Class<?> genType = resultsClassLoader.loadClass("com.example.ArrayWithNulls");
+        Object deserializedValue = objectMapper.readValue(this.getClass().getResourceAsStream(filePath), genType);
+
+        Type groupType = itemTypeOf(genType, "getGroups");
+        assertThat(itemTypeOf((Class<?>) groupType, "getValues"), is(equalTo((Type) Integer.class)));
+
+        List<?> groups = (List<?>) genType.getMethod("getGroups").invoke(deserializedValue);
+        assertThat(((Class<?>) groupType).getMethod("getValues").invoke(groups.get(1)), is(asList(1)));
+    }
+
+    @Test
+    public void arraysWithoutUsefulItemsProduceListsOfObject() throws Exception {
+
+        final String filePath = filePath("arrayWithNulls");
+        ClassLoader resultsClassLoader = schemaRule.generateAndCompile(filePath, "com.example", config("sourceType", format));
+        Class<?> genType = resultsClassLoader.loadClass("com.example.ArrayWithNulls");
+        Object deserializedValue = objectMapper.readValue(this.getClass().getResourceAsStream(filePath), genType);
+
+        assertThat(itemTypeOf(genType, "getOnlyNulls"), is(equalTo((Type) Object.class)));
+        assertThat(itemTypeOf(genType, "getEmpty"), is(equalTo((Type) Object.class)));
+
+        assertThat(genType.getMethod("getOnlyNulls").invoke(deserializedValue), is(asList(null, null)));
     }
 
     @Test

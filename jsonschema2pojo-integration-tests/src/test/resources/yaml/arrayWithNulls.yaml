@@ -1,0 +1,17 @@
+integers: [null, 1, null, 2]
+longs: [null, 1, 21474836470]
+decimals: [null, null, 1, null, 2.5]
+strings: [~, a, null]
+items:
+  -
+  - count: null
+  - null
+  - count: 1
+  - count: 2.5
+arrays: [null, [null, 1], [2]]
+groups:
+  - values: [null]
+  - values: [1]
+  - values: null
+onlyNulls: [null, null]
+empty: []

@@ -24,6 +24,8 @@ import static org.jsonschema2pojo.integration.util.CodeGenerationHelper.*;
 import org.jsonschema2pojo.integration.util.FileSearchMatcher;
 import org.jsonschema2pojo.integration.util.Jsonschema2PojoRule;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import java.beans.PropertyDescriptor;
@@ -123,6 +125,20 @@ public class IncludeJsr303AnnotationsIT {
         Object invalidInstance = createInstanceWithPropertyValue(generatedType, "maximum", 10);
 
         assertNumberOfConstraintViolationsOn(invalidInstance, is(1));
+
+    }
+
+    @Test
+    public void jsr303AnnotationsAllowTheNumbersInTheExample() throws Exception {
+
+        ClassLoader resultsClassLoader = schemaRule.generateAndCompile("/json/mixedNumbers.json", "com.example",
+                config("sourceType", "json", "includeJsr303Annotations", true, "useJakartaValidation", useJakartaValidation));
+
+        Class<?> generatedType = resultsClassLoader.loadClass("com.example.MixedNumbers");
+
+        Object instance = new ObjectMapper().readValue(getClass().getResourceAsStream("/json/mixedNumbers.json"), generatedType);
+
+        assertNumberOfConstraintViolationsOn(instance, is(0));
 
     }
 
