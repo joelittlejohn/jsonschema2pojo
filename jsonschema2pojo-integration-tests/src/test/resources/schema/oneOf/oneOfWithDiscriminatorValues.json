@@ -1,0 +1,77 @@
+{
+    "type": "object",
+    "properties": {
+        "pet": {
+            "oneOf": [
+                {
+                    "$ref": "#/definitions/cat"
+                },
+                {
+                    "$ref": "#/definitions/dog"
+                },
+                {
+                    "$ref": "#/definitions/bird"
+                },
+                {
+                    "$ref": "#/definitions/fish"
+                }
+            ],
+            "discriminator": {
+                "propertyName": "kind",
+                "mapping": {
+                    "avian": "#/definitions/bird"
+                }
+            }
+        }
+    },
+    "definitions": {
+        "cat": {
+            "type": "object",
+            "properties": {
+                "kind": {
+                    "type": "string",
+                    "const": "feline"
+                },
+                "lives": {
+                    "type": "integer"
+                }
+            }
+        },
+        "dog": {
+            "type": "object",
+            "properties": {
+                "kind": {
+                    "type": "string",
+                    "enum": [
+                        "canine"
+                    ]
+                },
+                "breed": {
+                    "type": "string"
+                }
+            }
+        },
+        "bird": {
+            "type": "object",
+            "properties": {
+                "kind": {
+                    "type": "string"
+                },
+                "wingspan": {
+                    "type": "number"
+                }
+            }
+        },
+        "fish": {
+            "type": "object",
+            "properties": {
+                "kind": {
+                    "type": "string"
+                },
+                "depth": {
+                    "type": "number"
+                }
+            }
+        }
+    }
+}

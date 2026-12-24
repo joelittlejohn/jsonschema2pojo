@@ -1,0 +1,19 @@
+{
+    "allOf": [
+        {
+            "type": "string",
+            "enum": [
+                "red",
+                "green",
+                "blue"
+            ]
+        },
+        {
+            "enum": [
+                "green",
+                "blue",
+                "black"
+            ]
+        }
+    ]
+}

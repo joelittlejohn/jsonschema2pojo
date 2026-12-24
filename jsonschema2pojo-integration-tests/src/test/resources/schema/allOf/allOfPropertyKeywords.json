@@ -1,0 +1,17 @@
+{
+    "type": "object",
+    "properties": {
+        "code": {
+            "allOf": [
+                {
+                    "type": "string"
+                },
+                {
+                    "minLength": 2,
+                    "pattern": "^a",
+                    "default": "ab"
+                }
+            ]
+        }
+    }
+}

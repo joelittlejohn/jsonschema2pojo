@@ -1,0 +1,14 @@
+{
+    "allOf": [
+        {
+            "$ref": "sub/base.json"
+        },
+        {
+            "properties": {
+                "work": {
+                    "$ref": "address.json"
+                }
+            }
+        }
+    ]
+}

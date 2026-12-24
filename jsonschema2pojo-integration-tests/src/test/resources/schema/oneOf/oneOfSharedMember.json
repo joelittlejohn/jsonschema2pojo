@@ -1,0 +1,66 @@
+{
+    "type": "object",
+    "properties": {
+        "pet": {
+            "oneOf": [
+                {
+                    "$ref": "#/definitions/cat"
+                },
+                {
+                    "$ref": "#/definitions/dog"
+                }
+            ],
+            "discriminator": {
+                "propertyName": "kind"
+            }
+        },
+        "farmAnimal": {
+            "oneOf": [
+                {
+                    "$ref": "#/definitions/cat"
+                },
+                {
+                    "$ref": "#/definitions/cow"
+                }
+            ],
+            "discriminator": {
+                "propertyName": "kind"
+            }
+        }
+    },
+    "definitions": {
+        "cat": {
+            "type": "object",
+            "properties": {
+                "kind": {
+                    "type": "string"
+                },
+                "lives": {
+                    "type": "integer"
+                }
+            }
+        },
+        "dog": {
+            "type": "object",
+            "properties": {
+                "kind": {
+                    "type": "string"
+                },
+                "breed": {
+                    "type": "string"
+                }
+            }
+        },
+        "cow": {
+            "type": "object",
+            "properties": {
+                "kind": {
+                    "type": "string"
+                },
+                "herd": {
+                    "type": "string"
+                }
+            }
+        }
+    }
+}

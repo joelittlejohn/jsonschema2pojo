@@ -16,6 +16,8 @@
 
 package org.jsonschema2pojo;
 
+import java.util.Map;
+
 import com.fasterxml.jackson.databind.JsonNode;
 import com.sun.codemodel.JDefinedClass;
 import com.sun.codemodel.JEnumConstant;
@@ -165,6 +167,13 @@ public class CompositeAnnotator implements Annotator {
     public void timeField(JFieldVar field, JDefinedClass clazz, JsonNode propertyNode) {
         for (Annotator annotator : annotators) {
             annotator.timeField(field, clazz, propertyNode);
+        }
+    }
+
+    @Override
+    public void subTypeInfo(JDefinedClass markerInterface, String discriminatorProperty, Map<String, JDefinedClass> subTypes) {
+        for (Annotator annotator : annotators) {
+            annotator.subTypeInfo(markerInterface, discriminatorProperty, subTypes);
         }
     }
 }
