@@ -96,6 +96,20 @@ if [[ -z "$GRADLE_PUBLISH_KEY" || -z "$GRADLE_PUBLISH_SECRET" ]] &&
     exit 1
 fi
 
+# the GitHub token creates the release at the very end, after everything else has been pushed
+GITHUB_API_REPO=https://api.github.com/repos/joelittlejohn/jsonschema2pojo
+if [[ "$(curl -s -H "Authorization: token $GITHUB_TOKEN" $GITHUB_API_REPO | jq -r '.permissions.push' 2>/dev/null)" != "true" ]]; then
+    echo "The GitHub token was not accepted by api.github.com, or its user cannot push to joelittlejohn/jsonschema2pojo"
+    exit 1
+fi
+
+# classic tokens list their scopes in a response header (fine-grained tokens do not, so they are not checked further)
+TOKEN_SCOPES=$(curl -sI -H "Authorization: token $GITHUB_TOKEN" $GITHUB_API_REPO | tr -d '\r' | grep -i '^x-oauth-scopes:' || true)
+if [[ -n "$TOKEN_SCOPES" ]] && ! echo "$TOKEN_SCOPES" | grep -qE '[ ,](repo|public_repo)(,|$)'; then
+    echo "The GitHub token needs the 'repo' or 'public_repo' scope to create the release"
+    exit 1
+fi
+
 # create a new, private temporary directory for this release
 RELEASE_TMP=$(mktemp -d "$TMP_ROOT/jsonschema2pojo-release.XXXXXX")
 
