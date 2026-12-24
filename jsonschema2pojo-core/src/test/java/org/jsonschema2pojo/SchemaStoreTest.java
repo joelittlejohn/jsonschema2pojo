@@ -29,6 +29,8 @@ import java.nio.file.Paths;
 import org.apache.commons.lang3.Strings;
 import org.junit.jupiter.api.Test;
 
+import com.fasterxml.jackson.databind.node.JsonNodeFactory;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.sun.codemodel.JDefinedClass;
 import com.sun.codemodel.JType;
 
@@ -127,6 +129,20 @@ public class SchemaStoreTest {
         assertThat(innerSchema, is(notNullValue()));
         assertThat(innerSchema.getId(), is(equalTo(URI.create(expectedUri))));
         assertThat(innerSchema.getContent().has("type"), is(true));
+        assertThat(innerSchema.getContent().get("type").asText(), is("string"));
+
+    }
+
+    @Test
+    public void createWithFragmentResolutionWhenParentHasNoIdAndPropertyNameNeedsEncoding() {
+
+        ObjectNode content = JsonNodeFactory.instance.objectNode();
+        content.putObject("properties").putObject("50% of total").put("type", "string");
+
+        Schema parent = new Schema(null, content, null);
+        Schema innerSchema = new SchemaStore().create(parent, "#/properties/50% of total", "#/.");
+
+        assertThat(innerSchema.getId(), is(equalTo(URI.create("#/properties/50%25%20of%20total"))));
         assertThat(innerSchema.getContent().get("type").asText(), is("string"));
 
     }
