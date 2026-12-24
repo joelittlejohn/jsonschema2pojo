@@ -251,6 +251,23 @@ public class EnumIT {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
+    public void enumWithSameNameAsEnclosingClass() throws ReflectiveOperationException, IOException {
+
+        ClassLoader resultsClassLoader = schemaRule.generateAndCompile("/schema/enum/enumWithSameNameAsEnclosingClass.json", "com.example");
+        ObjectMapper objectMapper = new ObjectMapper();
+
+        Class<?> rootClass = resultsClassLoader.loadClass("com.example.EnumWithSameNameAsEnclosingClass");
+        Class<Enum<?>> rootEnumClass = (Class<Enum<?>>) resultsClassLoader.loadClass("com.example.EnumWithSameNameAsEnclosingClass$EnumWithSameNameAsEnclosingClass_");
+        checkValueOfEnum(rootClass, rootEnumClass, "enumWithSameNameAsEnclosingClass", 1, "two", objectMapper);
+
+        Class<?> paymentTypeClass = resultsClassLoader.loadClass("com.example.PaymentType");
+        Class<Enum<?>> paymentTypeEnumClass = (Class<Enum<?>>) resultsClassLoader.loadClass("com.example.PaymentType$PaymentType_");
+        checkValueOfEnum(paymentTypeClass, paymentTypeEnumClass, "type", 1, "Electronic", objectMapper);
+        assertThat(paymentTypeClass.getMethod("getType").invoke(paymentTypeClass.getDeclaredConstructor().newInstance()), is(paymentTypeEnumClass.getEnumConstants()[0]));
+    }
+
+    @Test
     @SuppressWarnings({ "unchecked" })
     public void enumWithCustomJavaNames() throws ClassNotFoundException, NoSuchMethodException, IllegalAccessException, InvocationTargetException, InstantiationException, IOException {
 

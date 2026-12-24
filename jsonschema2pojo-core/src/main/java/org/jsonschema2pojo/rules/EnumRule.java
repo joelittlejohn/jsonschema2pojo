@@ -461,6 +461,10 @@ public class EnumRule implements Rule<JClassContainer, JType> {
         for (Iterator<JDefinedClass> classes = container.classes(); classes.hasNext();) {
             existingClassNames.add(classes.next().name());
         }
+        // a nested type cannot have the same name as any of its enclosing types
+        for (JClassContainer enclosing = container; enclosing.isClass(); enclosing = enclosing.parentContainer()) {
+            existingClassNames.add(((JDefinedClass) enclosing).name());
+        }
         return makeUnique(normalizedName, existingClassNames);
     }
 

@@ -1,0 +1,24 @@
+{
+    "definitions" : {
+        "payment_type" : {
+            "type" : "string",
+            "enum" : ["Cash", "Electronic"],
+            "default" : "Cash"
+        }
+    },
+    "type" : "object",
+    "properties" : {
+        "enumWithSameNameAsEnclosingClass" : {
+            "type" : "string",
+            "enum" : ["one", "two"]
+        },
+        "paymentType" : {
+            "type" : "object",
+            "properties" : {
+                "type" : {
+                    "$ref" : "#/definitions/payment_type"
+                }
+            }
+        }
+    }
+}
