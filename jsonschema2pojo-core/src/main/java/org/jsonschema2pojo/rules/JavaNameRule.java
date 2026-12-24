@@ -17,6 +17,7 @@
 package org.jsonschema2pojo.rules;
 
 import org.jsonschema2pojo.Schema;
+import org.jsonschema2pojo.util.CommentHelper;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.sun.codemodel.JDocComment;
@@ -28,7 +29,7 @@ public class JavaNameRule implements Rule<JDocCommentable, JDocComment> {
     public JDocComment apply(String nodeName, JsonNode node, JsonNode parent, JDocCommentable generatableType, Schema currentSchema) {
         JDocComment javaDoc = generatableType.javadoc();
 
-        javaDoc.append(String.format("%nCorresponds to the \"%s\" property.", nodeName));
+        javaDoc.append(String.format("%nCorresponds to the \"%s\" property.", CommentHelper.escapeUnicodeEscapes(nodeName)));
 
         return javaDoc;
     }

@@ -18,6 +18,7 @@ package org.jsonschema2pojo.rules;
 
 import org.apache.commons.lang3.StringUtils;
 import org.jsonschema2pojo.Schema;
+import org.jsonschema2pojo.util.CommentHelper;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.sun.codemodel.JDocComment;
@@ -62,7 +63,7 @@ public class DescriptionRule implements Rule<JDocCommentable, JDocComment> {
             String[] lines = node.asText().split("/\r?\n/");
 
             for(String line : lines) {
-                javadoc.append(line);
+                javadoc.append(CommentHelper.escapeUnicodeEscapes(line));
             }
         }
 

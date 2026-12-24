@@ -1,0 +1,10 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "type": "object",
+  "properties": {
+    "field": {
+      "type": "string",
+      "description": "terminator \\u002a\\u002f letter \\u0041 path C:\\temp regex \\d+ malformed \\user safe \\\\u002a end"
+    }
+  }
+}
