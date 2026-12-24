@@ -37,6 +37,7 @@ import org.jsonschema2pojo.model.EnumDefinition;
 import org.jsonschema2pojo.model.EnumDefinitionExtensionType;
 import org.jsonschema2pojo.model.EnumValueDefinition;
 import org.jsonschema2pojo.util.AnnotationHelper;
+import org.jsonschema2pojo.util.NameHelper;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -339,6 +340,8 @@ public class EnumRule implements Rule<JClassContainer, JType> {
                     throw new GenerationException("Primitive type '" + fqn + "' cannot be used as an enum.");
                 }
 
+                NameHelper.checkJavaTypeName("javaType", fqn);
+
                 if (fqn.lastIndexOf(".") == -1) { // not a fully qualified name
                     fqn = container.getPackage().name() + "." + fqn;
                 }
@@ -477,6 +480,7 @@ public class EnumRule implements Rule<JClassContainer, JType> {
 
     protected String getConstantName(String nodeName, String customName) {
         if (isNotBlank(customName)) {
+            NameHelper.checkJavaIdentifier("javaEnums/javaEnumNames", customName);
             return customName;
         }
 

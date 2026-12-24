@@ -32,6 +32,7 @@ import org.jsonschema2pojo.Schema;
 import org.jsonschema2pojo.exception.ClassAlreadyExistsException;
 import org.jsonschema2pojo.exception.GenerationException;
 import org.jsonschema2pojo.util.AnnotationHelper;
+import org.jsonschema2pojo.util.NameHelper;
 import org.jsonschema2pojo.util.ParcelableHelper;
 import org.jsonschema2pojo.util.ReflectionHelper;
 import org.jsonschema2pojo.util.SerializableHelper;
@@ -225,6 +226,8 @@ public class ObjectRule implements Rule<JPackage, JType> {
                 if (fqn.contains("<")) {
                     throw new GenerationException("javaType does not support generic args (" + fqn + "), did you mean to use existingJavaType?");
                 }
+
+                NameHelper.checkJavaTypeName("javaType", fqn);
 
                 int index = fqn.lastIndexOf(".") + 1;
                 if (index == 0) { //Actually not a fully qualified name
