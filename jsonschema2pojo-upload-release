@@ -17,30 +17,65 @@ if [[ ! ("$#" == 3 ) ]]; then
     exit 1
 fi
 
-if [[ "`which curl`" == "" ]]; then
-    echo "Missing required command 'curl'"
-    exit 1
-fi
-
-if [[ "`which jq`" == "" ]]; then
-    echo "Missing required command 'jq'"
-    exit 1
-fi
+OLD_VERSION=$1
+VERSION=$2
+GITHUB_TOKEN=$3
 
 # use the Maven wrapper that sits next to this script, so no local Maven installation is needed
 MVNW="$(cd "$(dirname "$0")" && pwd)/mvnw"
+
+TMP_ROOT=${TMPDIR:-/tmp} # temporary files go in $TMPDIR when set, otherwise /tmp
+TMP_ROOT=${TMP_ROOT%/} # strip trailing slash
+
+#
+# Check that this machine and this release are ready, before anything is downloaded or pushed
+#
+echo "Checking that this machine and release $VERSION are ready..."
+
+for COMMAND in curl jq wget tar zip unzip git sed grep mktemp; do
+    if ! command -v $COMMAND >/dev/null 2>&1; then
+        echo "Missing required command '$COMMAND'"
+        exit 1
+    fi
+done
+
+# sed must edit in place the GNU way (sed -i "s/a/b/" file), which the sed that comes with macOS does not
+SED_CHECK=$(mktemp "$TMP_ROOT/jsonschema2pojo-sed-check.XXXXXX")
+echo old > "$SED_CHECK"
+sed -i "s/old/new/" "$SED_CHECK" </dev/null 2>/dev/null || true
+SED_RESULT=$(cat "$SED_CHECK")
+rm -f "$SED_CHECK"
+if [[ "$SED_RESULT" != "new" ]]; then
+    echo "'sed -i' must work the GNU way, but $(command -v sed) does not (on macOS: 'brew install gnu-sed' and put its gnubin directory first on the PATH)"
+    exit 1
+fi
+
+# tar must be able to leave extended attributes out of the release archive
+if ! tar --no-xattrs -cf /dev/null -T /dev/null 2>/dev/null; then
+    echo "'tar' ($(command -v tar)) does not support the --no-xattrs option"
+    exit 1
+fi
+
+# The Gradle plugin is compiled and published by whichever JDK runs this script, and it is built for Java 17,
+# so that is the JDK to use (the Maven and Gradle wrappers both use JAVA_HOME when it is set)
+JAVA_COMMAND=java
+if [[ -n "$JAVA_HOME" ]]; then
+    JAVA_COMMAND="$JAVA_HOME/bin/java"
+fi
+if ! command -v "$JAVA_COMMAND" >/dev/null 2>&1; then
+    echo "Java 17 is required, but '$JAVA_COMMAND' was not found"
+    exit 1
+fi
+JAVA_MAJOR_VERSION=$("$JAVA_COMMAND" -version 2>&1 | sed -n 's/.* version "\([0-9][0-9]*\).*/\1/p' | head -1)
+if [[ "$JAVA_MAJOR_VERSION" != "17" ]]; then
+    echo "Java 17 is required, but '$JAVA_COMMAND -version' says: $("$JAVA_COMMAND" -version 2>&1 | head -1)"
+    exit 1
+fi
 
 if [[ ! -x "$MVNW" ]]; then
     echo "Missing Maven wrapper '$MVNW' (run this script from its place in the jsonschema2pojo repository)"
     exit 1
 fi
-
-OLD_VERSION=$1
-VERSION=$2
-GITHUB_TOKEN=$3
-
-TMP_ROOT=${TMPDIR:-/tmp} # temporary files go in $TMPDIR when set, otherwise /tmp
-TMP_ROOT=${TMP_ROOT%/} # strip trailing slash
 
 # create a new, private temporary directory for this release
 RELEASE_TMP=$(mktemp -d "$TMP_ROOT/jsonschema2pojo-release.XXXXXX")
