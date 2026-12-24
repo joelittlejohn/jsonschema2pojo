@@ -137,23 +137,25 @@ pushd "$WORKING_DIR"
     popd
     fi
 
-    # clone main repo to update version references in the README.md
-    if [[ ! -z $OLD_VERSION ]]; then
+    # clone main repo to update the README.md and publish the gradle plugin
     git clone git@github.com:joelittlejohn/jsonschema2pojo.git main
     pushd main
+
+        # update version references in the README.md
+        if [[ ! -z $OLD_VERSION ]]; then
             sed -i "s|$OLD_VERSION|$VERSION|" README.md jsonschema2pojo-gradle-plugin/README.md
 
             git add .
             git commit -m "[release] updating README.md for $VERSION"
             git push origin master
+        fi
 
-	    # publish gradle plugin to plugins.gradle.org
-	    pushd jsonschema2pojo-gradle-plugin
-	            git checkout jsonschema2pojo-$VERSION
-	            ./gradlew -Pversion=$VERSION publishPlugins
-	    popd
+        # publish gradle plugin to plugins.gradle.org
+        pushd jsonschema2pojo-gradle-plugin
+            git checkout jsonschema2pojo-$VERSION
+            ./gradlew -Pversion=$VERSION publishPlugins
+        popd
     popd
-    fi
 
     # upload to github
     RELEASE=$(curl -H "Authorization: token $GITHUB_TOKEN" -sX POST \
