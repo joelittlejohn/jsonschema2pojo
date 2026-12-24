@@ -27,6 +27,14 @@ if [[ "`which jq`" == "" ]]; then
     exit 1
 fi
 
+# use the Maven wrapper that sits next to this script, so no local Maven installation is needed
+MVNW="$(cd "$(dirname "$0")" && pwd)/mvnw"
+
+if [[ ! -x "$MVNW" ]]; then
+    echo "Missing Maven wrapper '$MVNW' (run this script from its place in the jsonschema2pojo repository)"
+    exit 1
+fi
+
 OLD_VERSION=$1
 VERSION=$2
 WORKING_DIR=/tmp/jsonschema2pojo-$VERSION
@@ -45,7 +53,7 @@ pushd $WORKING_DIR
 
     # download dependencies for cli
     wget -U NoSuchBrowser/1.0 https://repo1.maven.org/maven2/org/jsonschema2pojo/jsonschema2pojo-cli/$VERSION/jsonschema2pojo-cli-$VERSION.pom -O pom.xml
-    mvn dependency:copy-dependencies -DincludeScope=runtime
+    "$MVNW" dependency:copy-dependencies -DincludeScope=runtime
     mv target/dependency ./lib
     mv jsonschema2pojo-cli-$VERSION.jar lib
     rm -r target pom.xml
