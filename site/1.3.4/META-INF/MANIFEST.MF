@@ -1,0 +1,5 @@
+Manifest-Version: 1.0
+Created-By: Maven Site Plugin 3.22.0
+Java-Version: 17
+Build-Jdk-Spec: 17
+
