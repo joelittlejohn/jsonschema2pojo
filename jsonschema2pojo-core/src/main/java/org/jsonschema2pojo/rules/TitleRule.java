@@ -42,7 +42,8 @@ public class TitleRule implements Rule<JDocCommentable, JDocComment> {
      * the generated field, generated getter and generated setter for the
      * property.
      * <p>
-     * Note that the title is always inserted at the top of the JavaDoc comment.
+     * Apply this rule after the other comment rules so the title can be
+     * prepended with a paragraph break only when there is text below it.
      * 
      * @param nodeName
      *            the name of the property to which this title applies
@@ -59,7 +60,8 @@ public class TitleRule implements Rule<JDocCommentable, JDocComment> {
     public JDocComment apply(String nodeName, JsonNode node, JsonNode parent, JDocCommentable generatableType, Schema schema) {
         JDocComment javadoc = generatableType.javadoc();
 
-        javadoc.add(0, CommentHelper.escapeUnicodeEscapes(node.asText()) + "\n<p>\n");
+        String title = CommentHelper.escapeUnicodeEscapes(node.asText());
+        javadoc.add(0, javadoc.isEmpty() ? title : title + "\n<p>\n");
 
         return javadoc;
     }

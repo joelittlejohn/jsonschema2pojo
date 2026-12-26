@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.3.5
+* Avoid empty paragraphs in generated Javadoc when a schema supplies only a title ([#1580](https://github.com/joelittlejohn/jsonschema2pojo/issues/1580))
+
 ## 1.3.4
 * Resolve property names with spaces when the schema has no id ([#1833](https://github.com/joelittlejohn/jsonschema2pojo/pull/1833))
 * Neutralise unicode escapes when schema text is written to Javadoc ([#1831](https://github.com/joelittlejohn/jsonschema2pojo/pull/1831))
