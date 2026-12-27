@@ -35,7 +35,7 @@ public class TitleRuleTest {
     private final TitleRule rule = new TitleRule();
 
     @Test
-    public void applyAddsDescriptionToJavadoc() throws JClassAlreadyExistsException {
+    public void applyAddsTitleWithoutEmptyParagraph() throws JClassAlreadyExistsException {
 
         JDefinedClass jclass = new JCodeModel()._class(TARGET_CLASS_NAME);
 
@@ -46,7 +46,7 @@ public class TitleRuleTest {
 
         assertThat(result, sameInstance(jclass.javadoc()));
         assertThat(result.size(), is(1));
-        assertThat(result.get(0), is("some title\n<p>\n"));
+        assertThat(result.get(0), is("some title"));
 
     }
 }

@@ -121,16 +121,16 @@ public class EnumRule implements Rule<JClassContainer, JType> {
         schema.setJavaTypeIfEmpty(_enum);
 
         // Add JavaDocs
-        if (node.has("title")) {
-            ruleFactory.getTitleRule().apply(nodeName, node.get("title"), node, _enum, schema);
-        }
-
         if (node.has("description")) {
             ruleFactory.getDescriptionRule().apply(nodeName, node.get("description"), node, _enum, schema);
         }
 
         if (node.has("$comment")) {
             ruleFactory.getCommentRule().apply(nodeName, node.get("$comment"), node, _enum, schema);
+        }
+
+        if (node.has("title")) {
+            ruleFactory.getTitleRule().apply(nodeName, node.get("title"), node, _enum, schema);
         }
 
         if (node.has("javaInterfaces")) {
@@ -187,14 +187,14 @@ public class EnumRule implements Rule<JClassContainer, JType> {
 
             String enumNodeName = nodeName + "#" + value;
 
-            if(enumValueDefinition.hasTitle()) {
-                JsonNode titleNode = enumValueDefinition.getTitleNode();
-                ruleFactory.getTitleRule().apply(enumNodeName, titleNode, parentNode, constant, schema);
-            }
-
             if(enumValueDefinition.hasDescription()) {
                 JsonNode descriptionNode = enumValueDefinition.getDescriptionNode();
                 ruleFactory.getDescriptionRule().apply(enumNodeName, descriptionNode, parentNode, constant, schema);
+            }
+
+            if(enumValueDefinition.hasTitle()) {
+                JsonNode titleNode = enumValueDefinition.getTitleNode();
+                ruleFactory.getTitleRule().apply(enumNodeName, titleNode, parentNode, constant, schema);
             }
         }
     }

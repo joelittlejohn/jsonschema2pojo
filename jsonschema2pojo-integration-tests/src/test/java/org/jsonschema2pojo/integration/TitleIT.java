@@ -60,6 +60,7 @@ public class TitleIT {
         String javaDocComment = classWithTitle.getComment();
 
         assertThat(javaDocComment, containsString("A title for this type"));
+        assertThat(javaDocComment, not(containsString("<p>")));
 
     }
 
@@ -70,6 +71,7 @@ public class TitleIT {
         String javaDocComment = javaField.getComment();
 
         assertThat(javaDocComment, containsString("A title for this property"));
+        assertThat(javaDocComment, not(containsString("<p>")));
 
     }
 
@@ -80,6 +82,7 @@ public class TitleIT {
         String javaDocComment = javaMethod.getComment();
 
         assertThat(javaDocComment, containsString("A title for this property"));
+        assertThat(javaDocComment, not(containsString("<p>")));
 
     }
 
@@ -91,6 +94,7 @@ public class TitleIT {
         String javaDocComment = javaMethod.getComment();
 
         assertThat(javaDocComment, containsString("A title for this property"));
+        assertThat(javaDocComment, not(containsString("<p>")));
 
     }
 
@@ -100,6 +104,7 @@ public class TitleIT {
         JavaField javaField = classWithTitle.getFieldByName("titleAndDescription");
         String javaDocComment = javaField.getComment();
 
+        assertThat(javaDocComment, containsString("<p>"));
         assertThat(javaDocComment, containsString("A description for this property"));
         assertThat(javaDocComment.indexOf("A title for this property"), is(lessThan(javaDocComment.indexOf("A description for this property"))));
 

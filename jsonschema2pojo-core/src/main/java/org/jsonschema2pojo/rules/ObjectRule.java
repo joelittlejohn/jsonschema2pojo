@@ -100,16 +100,16 @@ public class ObjectRule implements Rule<JPackage, JType> {
         // storing this type for future self refs
         schema.setJavaTypeIfEmpty(ruleFactory.getValidRule().apply(nodeName, node, parent, jclass, schema));
 
-        if (node.has("title")) {
-            ruleFactory.getTitleRule().apply(nodeName, node.get("title"), node, jclass, schema);
-        }
-
         if (node.has("description")) {
             ruleFactory.getDescriptionRule().apply(nodeName, node.get("description"), node, jclass, schema);
         }
 
         if (node.has("$comment")) {
             ruleFactory.getCommentRule().apply(nodeName, node.get("$comment"), node, jclass, schema);
+        }
+
+        if (node.has("title")) {
+            ruleFactory.getTitleRule().apply(nodeName, node.get("title"), node, jclass, schema);
         }
 
         // Creates the class definition for the builder

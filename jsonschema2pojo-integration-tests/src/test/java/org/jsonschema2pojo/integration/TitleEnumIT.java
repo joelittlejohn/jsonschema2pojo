@@ -58,6 +58,7 @@ public class TitleEnumIT {
         String javaDocComment = classWithTitle.getComment();
 
         assertThat(javaDocComment, containsString("A title for this enum"));
+        assertThat(javaDocComment, not(containsString("<p>")));
 
     }
 }
