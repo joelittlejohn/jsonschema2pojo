@@ -142,6 +142,9 @@ public class Jsonschema2Pojo {
 
     private static String childQualifiedName(String parentQualifiedName, String childSimpleName) {
         String safeChildName = childSimpleName.replaceAll(NameHelper.ILLEGAL_CHARACTER_REGEX, "_");
+        if (!safeChildName.isEmpty() && Character.isDigit(safeChildName.charAt(0))) {
+            safeChildName = "_" + safeChildName;
+        }
         return isEmpty(parentQualifiedName) ? safeChildName : parentQualifiedName + "." + safeChildName;
     }
 
