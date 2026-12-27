@@ -35,13 +35,13 @@ jobs:
           sudo tar -xJ -C /opt -f "${TARBALL}"
           rm "${TARBALL}"
           echo "/opt/infer-linux-x86_64-${VERSION}/bin" >> "$GITHUB_PATH"
-      - name: Build project
-        run: ./mvnw compile -B -DskipTests -pl jsonschema2pojo-core,jsonschema2pojo-cli,jsonschema2pojo-maven-plugin -am
-      - name: Resolve classpaths
-        run: |
-          ./mvnw dependency:build-classpath -B -pl jsonschema2pojo-core -Dmdep.outputFile=target/cp.txt
-          ./mvnw dependency:build-classpath -B -pl jsonschema2pojo-cli -Dmdep.outputFile=target/cp.txt
-          ./mvnw dependency:build-classpath -B -pl jsonschema2pojo-maven-plugin -Dmdep.outputFile=target/cp.txt
+      # One Maven run, so the CLI and the Maven plugin take the core module from
+      # this build rather than looking for its snapshot in a repository.
+      - name: Build project and resolve classpaths
+        run: >-
+          ./mvnw compile dependency:build-classpath -B
+          -pl jsonschema2pojo-core,jsonschema2pojo-cli,jsonschema2pojo-maven-plugin -am
+          -Dmdep.outputFile=target/cp.txt
       - name: Infer capture
         run: |
           infer capture -- javac -source 17 -target 17 \
