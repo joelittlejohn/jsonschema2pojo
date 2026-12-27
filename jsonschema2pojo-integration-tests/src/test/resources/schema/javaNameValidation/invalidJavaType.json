@@ -1,0 +1,10 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "type": "object",
+  "javaType": "com.example.Foo-Bar",
+  "properties": {
+    "x": {
+      "type": "string"
+    }
+  }
+}

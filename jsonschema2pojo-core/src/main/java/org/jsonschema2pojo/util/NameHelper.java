@@ -23,6 +23,7 @@ import static org.apache.commons.lang3.StringUtils.*;
 import org.apache.commons.lang3.Strings;
 import org.apache.commons.text.WordUtils;
 import org.jsonschema2pojo.GenerationConfig;
+import org.jsonschema2pojo.exception.GenerationException;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.sun.codemodel.JClass;
@@ -39,6 +40,49 @@ public class NameHelper {
 
     public NameHelper(GenerationConfig generationConfig) {
         this.generationConfig = generationConfig;
+    }
+
+    /**
+     * Checks that a value provided in the schema to name a Java type (for
+     * example via <code>javaType</code> or <code>javaJsonView</code>) is a
+     * legal Java name. These values are written into the generated source as
+     * type references, so a value that is not a valid name is treated as an
+     * error in the schema rather than being silently rewritten.
+     *
+     * @param schemaProperty
+     *            the schema property the value was read from (used in the error message)
+     * @param name
+     *            the value provided in the schema
+     * @throws GenerationException
+     *             if the value is not a valid Java name
+     */
+    public static void checkJavaTypeName(String schemaProperty, String name) {
+        if (name == null || !isName(name)) {
+            throw new GenerationException(String.format(
+                    "\"%s\" (given for \"%s\") is not a valid Java type name", name, schemaProperty));
+        }
+    }
+
+    /**
+     * Checks that a value provided in the schema to name a single Java
+     * identifier (for example via <code>javaName</code> or a custom enum
+     * constant name) is a legal Java identifier and not a reserved word. These
+     * values are written into the generated source, so a value that is not a
+     * valid identifier is treated as an error in the schema rather than being
+     * silently rewritten.
+     *
+     * @param schemaProperty
+     *            the schema property the value was read from (used in the error message)
+     * @param name
+     *            the value provided in the schema
+     * @throws GenerationException
+     *             if the value is not a valid Java identifier
+     */
+    public static void checkJavaIdentifier(String schemaProperty, String name) {
+        if (name == null || !isIdentifier(name) || isKeyword(name)) {
+            throw new GenerationException(String.format(
+                    "\"%s\" (given for \"%s\") is not a valid Java identifier", name, schemaProperty));
+        }
     }
 
     public String getBuilderTypeParameterName(JDefinedClass instanceClass) {
@@ -188,6 +232,7 @@ public class NameHelper {
 
         if (node != null && node.has("javaName")) {
             propertyName = node.get("javaName").textValue();
+            checkJavaIdentifier("javaName", propertyName);
         }
 
         return propertyName;
@@ -198,6 +243,7 @@ public class NameHelper {
         if (node != null) {
             if (node.has("javaName")) {
                 propertyName = node.get("javaName").textValue();
+                checkJavaIdentifier("javaName", propertyName);
             } else if (generationConfig.isUseTitleAsClassname() && node.has("title")) {
                 String title = node.get("title").textValue();
                 propertyName = WordUtils.capitalize(title).replaceAll(" ", "");

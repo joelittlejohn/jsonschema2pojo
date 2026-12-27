@@ -1,0 +1,10 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "type": "object",
+  "properties": {
+    "x": {
+      "type": "string",
+      "javaName": "not a name"
+    }
+  }
+}

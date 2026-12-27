@@ -24,6 +24,7 @@ import java.util.Set;
 
 import org.apache.commons.lang3.StringUtils;
 import org.jsonschema2pojo.rules.FormatRule;
+import org.jsonschema2pojo.util.NameHelper;
 
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
@@ -101,8 +102,9 @@ public abstract class JacksonAnnotator extends AbstractTypeInfoAwareAnnotator {
         }
 
         if (propertyNode.has("javaJsonView")) {
-            field.annotate(JsonView.class).param(
-                    "value", field.type().owner().ref(propertyNode.get("javaJsonView").asText()));
+            String javaJsonView = propertyNode.get("javaJsonView").asText();
+            NameHelper.checkJavaTypeName("javaJsonView", javaJsonView);
+            field.annotate(JsonView.class).param("value", field.type().owner().ref(javaJsonView));
         }
 
         if (propertyNode.has("description")) {
