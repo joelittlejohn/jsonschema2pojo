@@ -80,6 +80,8 @@ public class TitleIT {
         String javaDocComment = javaMethod.getComment();
 
         assertThat(javaDocComment, containsString("A title for this property"));
+        assertThat(javaMethod.getTagsByName("return"),
+                contains(hasProperty("value", equalTo("A title for this property"))));
 
     }
 
@@ -91,7 +93,21 @@ public class TitleIT {
         String javaDocComment = javaMethod.getComment();
 
         assertThat(javaDocComment, containsString("A title for this property"));
+        assertThat(javaMethod.getTagsByName("param"),
+                contains(hasProperty("value", equalToCompressingWhiteSpace("title A title for this property"))));
 
+    }
+
+    @Test
+    public void accessorTagsPreferTheTitleWhenBothArePresent() {
+        JavaMethod getter = classWithTitle.getMethodBySignature("getTitleAndDescription", Collections.emptyList());
+        JavaMethod setter = classWithTitle.getMethodBySignature("setTitleAndDescription",
+                Collections.singletonList(new DefaultJavaClass("java.lang.String")));
+
+        assertThat(getter.getTagsByName("return"),
+                contains(hasProperty("value", equalTo("A title for this property"))));
+        assertThat(setter.getTagsByName("param"),
+                contains(hasProperty("value", equalToCompressingWhiteSpace("titleAndDescription A title for this property"))));
     }
 
     @Test

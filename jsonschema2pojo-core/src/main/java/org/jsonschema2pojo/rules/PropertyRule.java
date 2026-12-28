@@ -19,6 +19,7 @@ package org.jsonschema2pojo.rules;
 import org.jsonschema2pojo.GenerationConfig;
 import org.jsonschema2pojo.JsonPointerUtils;
 import org.jsonschema2pojo.Schema;
+import org.jsonschema2pojo.util.CommentHelper;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.sun.codemodel.JBlock;
@@ -99,16 +100,25 @@ public class PropertyRule implements Rule<JDefinedClass, JDefinedClass> {
 
         ruleFactory.getAnnotator().propertyField(field, jclass, nodeName, node);
 
+        String accessorDoc = CommentHelper.escapeUnicodeEscapes(
+                StringUtils.defaultIfBlank(node.path("title").textValue(), node.path("description").textValue()));
+
         if (isIncludeGetters) {
             JMethod getter = addGetter(jclass, field, nodeName, node, isRequired(nodeName, node, schema), useOptional(nodeName, node, schema));
             ruleFactory.getAnnotator().propertyGetter(getter, jclass, nodeName);
             propertyAnnotations(nodeName, node, schema, getter);
+            if (StringUtils.isNotBlank(accessorDoc)) {
+                getter.javadoc().addReturn().append(accessorDoc);
+            }
         }
 
         if (isIncludeSetters) {
             JMethod setter = addSetter(jclass, field, nodeName, node);
             ruleFactory.getAnnotator().propertySetter(setter, jclass, nodeName);
             propertyAnnotations(nodeName, node, schema, setter);
+            if (StringUtils.isNotBlank(accessorDoc)) {
+                setter.javadoc().addParam(field.name()).append(accessorDoc);
+            }
         }
 
         if (ruleFactory.getGenerationConfig().isGenerateBuilders()) {
