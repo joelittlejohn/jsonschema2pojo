@@ -1,0 +1,14 @@
+{
+    "allOf": [
+        {
+            "$ref": "middle.json"
+        },
+        {
+            "properties": {
+                "fromTop": {
+                    "type": "string"
+                }
+            }
+        }
+    ]
+}

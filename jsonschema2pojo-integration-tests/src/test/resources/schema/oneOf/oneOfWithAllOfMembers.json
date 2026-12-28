@@ -1,0 +1,65 @@
+{
+    "type": "object",
+    "properties": {
+        "pet": {
+            "oneOf": [
+                {
+                    "$ref": "#/definitions/cat"
+                },
+                {
+                    "$ref": "#/definitions/dog"
+                }
+            ],
+            "discriminator": {
+                "propertyName": "kind"
+            }
+        }
+    },
+    "definitions": {
+        "animal": {
+            "type": "object",
+            "properties": {
+                "kind": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "cat": {
+            "allOf": [
+                {
+                    "$ref": "#/definitions/animal"
+                },
+                {
+                    "properties": {
+                        "kind": {
+                            "const": "feline"
+                        },
+                        "lives": {
+                            "type": "integer"
+                        }
+                    }
+                }
+            ]
+        },
+        "dog": {
+            "allOf": [
+                {
+                    "$ref": "#/definitions/animal"
+                },
+                {
+                    "properties": {
+                        "kind": {
+                            "const": "canine"
+                        },
+                        "breed": {
+                            "type": "string"
+                        }
+                    }
+                }
+            ]
+        }
+    }
+}

@@ -1,0 +1,10 @@
+{
+    "type": "object",
+    "javaType": "com.example.named.NamedBase",
+    "title": "The base",
+    "properties": {
+        "id": {
+            "type": "string"
+        }
+    }
+}

@@ -212,7 +212,7 @@ public class PropertyRule implements Rule<JDefinedClass, JDefinedClass> {
             JsonNode refNode = refSchema.getContent();
             return resolveRefs(refNode, refSchema);
         } else {
-            return node;
+            return AllOfRule.mergedView(ruleFactory, node, parent);
         }
     }
 

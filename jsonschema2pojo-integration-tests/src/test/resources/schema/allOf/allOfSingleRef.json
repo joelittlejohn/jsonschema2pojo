@@ -1,0 +1,46 @@
+{
+    "type": "object",
+    "properties": {
+        "billing": {
+            "allOf": [
+                {
+                    "$ref": "#/definitions/address"
+                }
+            ],
+            "description": "Where the bill is sent"
+        },
+        "shipping": {
+            "allOf": [
+                {
+                    "$ref": "#/definitions/address"
+                }
+            ],
+            "description": "Where the goods are sent"
+        },
+        "colour": {
+            "allOf": [
+                {
+                    "$ref": "#/definitions/colour"
+                }
+            ],
+            "default": "green"
+        }
+    },
+    "definitions": {
+        "address": {
+            "type": "object",
+            "properties": {
+                "street": {
+                    "type": "string"
+                }
+            }
+        },
+        "colour": {
+            "type": "string",
+            "enum": [
+                "red",
+                "green"
+            ]
+        }
+    }
+}

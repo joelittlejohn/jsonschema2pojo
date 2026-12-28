@@ -1,0 +1,39 @@
+{
+    "type": "object",
+    "properties": {
+        "expression": {
+            "$ref": "#/definitions/expression"
+        }
+    },
+    "definitions": {
+        "expression": {
+            "oneOf": [
+                {
+                    "$ref": "#/definitions/literal"
+                },
+                {
+                    "$ref": "#/definitions/sum"
+                }
+            ]
+        },
+        "literal": {
+            "type": "object",
+            "properties": {
+                "value": {
+                    "type": "number"
+                }
+            }
+        },
+        "sum": {
+            "type": "object",
+            "properties": {
+                "left": {
+                    "$ref": "#/definitions/expression"
+                },
+                "right": {
+                    "$ref": "#/definitions/expression"
+                }
+            }
+        }
+    }
+}

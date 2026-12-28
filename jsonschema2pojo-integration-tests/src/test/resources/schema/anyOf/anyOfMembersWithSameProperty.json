@@ -1,0 +1,39 @@
+{
+    "type": "object",
+    "properties": {
+        "list": {
+            "anyOf": [
+                {
+                    "type": "object",
+                    "title": "Words",
+                    "properties": {
+                        "items": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "language": {
+                            "type": "string"
+                        }
+                    }
+                },
+                {
+                    "type": "object",
+                    "title": "Numbers",
+                    "properties": {
+                        "items": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer"
+                            }
+                        },
+                        "base": {
+                            "type": "integer"
+                        }
+                    }
+                }
+            ]
+        }
+    }
+}

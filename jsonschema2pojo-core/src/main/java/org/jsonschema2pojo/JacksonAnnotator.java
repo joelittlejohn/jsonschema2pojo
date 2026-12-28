@@ -20,6 +20,7 @@ import static org.apache.commons.lang3.StringUtils.*;
 
 import java.util.Iterator;
 import java.util.LinkedHashSet;
+import java.util.Map;
 import java.util.Set;
 
 import org.apache.commons.lang3.StringUtils;
@@ -34,7 +35,9 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.annotation.JsonValue;
 import com.fasterxml.jackson.annotation.JsonView;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -212,6 +215,46 @@ public abstract class JacksonAnnotator extends AbstractTypeInfoAwareAnnotator {
         if (pattern != null && !field.type().fullName().equals("java.lang.String")) {
             field.annotate(JsonFormat.class).param("shape", JsonFormat.Shape.STRING).param("pattern", pattern).param("timezone", timezone);
         }
+    }
+
+    @Override
+    public void subTypeInfo(JDefinedClass markerInterface, String discriminatorProperty, Map<String, JDefinedClass> subTypes) {
+        JAnnotationUse typeInfo = markerInterface.annotate(JsonTypeInfo.class);
+        if (discriminatorProperty == null) {
+            // the subtype is worked out from the properties that are present
+            typeInfo.param("use", JsonTypeInfo.Id.DEDUCTION);
+        } else {
+            typeInfo.param("use", JsonTypeInfo.Id.NAME);
+            typeInfo.param("include", JsonTypeInfo.As.EXISTING_PROPERTY);
+            typeInfo.param("property", discriminatorProperty);
+            typeInfo.param("visible", true);
+        }
+
+        JAnnotationArrayMember subTypeArray = markerInterface.annotate(JsonSubTypes.class).paramArray("value");
+        for (Map.Entry<String, JDefinedClass> subType : subTypes.entrySet()) {
+            JAnnotationUse type = subTypeArray.annotate(JsonSubTypes.Type.class).param("value", subType.getValue());
+            if (discriminatorProperty != null) {
+                type.param("name", subType.getKey());
+            }
+        }
+
+        if (discriminatorProperty != null) {
+            for (Map.Entry<String, JDefinedClass> subType : subTypes.entrySet()) {
+                // a type may implement more than one marker interface, and can only be given one name
+                if (!hasAnnotation(subType.getValue(), JsonTypeName.class)) {
+                    subType.getValue().annotate(JsonTypeName.class).param("value", subType.getKey());
+                }
+            }
+        }
+    }
+
+    private boolean hasAnnotation(JDefinedClass type, Class<?> annotation) {
+        for (JAnnotationUse use : type.annotations()) {
+            if (use.getAnnotationClass().fullName().equals(annotation.getName())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     protected void addJsonTypeInfoAnnotation(JDefinedClass jclass, String propertyName) {

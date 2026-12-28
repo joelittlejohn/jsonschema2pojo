@@ -1,0 +1,32 @@
+{
+    "type": "object",
+    "properties": {
+        "top": {
+            "$ref": "#/definitions/node"
+        }
+    },
+    "definitions": {
+        "node": {
+            "allOf": [
+                {
+                    "type": "object",
+                    "properties": {
+                        "id": {
+                            "type": "string"
+                        }
+                    }
+                },
+                {
+                    "properties": {
+                        "children": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/node"
+                            }
+                        }
+                    }
+                }
+            ]
+        }
+    }
+}

@@ -1,0 +1,61 @@
+{
+    "type": "object",
+    "properties": {
+        "email": {
+            "type": "string"
+        },
+        "phone": {
+            "type": "string"
+        },
+        "code": {
+            "type": "string",
+            "anyOf": [
+                {
+                    "minLength": 1
+                },
+                {
+                    "pattern": "^[a-z]+$"
+                }
+            ]
+        },
+        "status": {
+            "oneOf": [
+                {
+                    "const": "active",
+                    "title": "Active"
+                },
+                {
+                    "const": "retired",
+                    "title": "Retired"
+                }
+            ]
+        },
+        "contact": {
+            "type": "object",
+            "oneOf": [
+                {
+                    "required": [
+                        "email"
+                    ]
+                },
+                {
+                    "required": [
+                        "phone"
+                    ]
+                }
+            ]
+        }
+    },
+    "oneOf": [
+        {
+            "required": [
+                "email"
+            ]
+        },
+        {
+            "required": [
+                "phone"
+            ]
+        }
+    ]
+}

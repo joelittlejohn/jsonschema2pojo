@@ -1,0 +1,37 @@
+{
+    "type": "object",
+    "properties": {
+        "holder": {
+            "anyOf": [
+                {
+                    "type": "object",
+                    "title": "Owned",
+                    "properties": {
+                        "owner": {
+                            "$ref": "#/definitions/person"
+                        }
+                    }
+                },
+                {
+                    "type": "object",
+                    "title": "Leased",
+                    "properties": {
+                        "lessor": {
+                            "$ref": "anyOfRefTarget1.json"
+                        }
+                    }
+                }
+            ]
+        }
+    },
+    "definitions": {
+        "person": {
+            "type": "object",
+            "properties": {
+                "name": {
+                    "type": "string"
+                }
+            }
+        }
+    }
+}

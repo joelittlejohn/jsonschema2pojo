@@ -22,8 +22,8 @@ import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
 
+import com.oosocial.clarityn.rest.clarityn.model.DiskDevice;
 import com.oosocial.clarityn.rest.clarityn.model.Entry_schema;
-import com.oosocial.clarityn.rest.clarityn.model.Storage;
 
 
 public class MainActivity extends AppCompatActivity {
@@ -38,7 +38,7 @@ public class MainActivity extends AppCompatActivity {
         schema = new Entry_schema();
         schema.setReadonly(false);
         schema.setFstype(Entry_schema.Fstype.EXT_4);
-        schema.setStorage(new Storage());
+        schema.setStorage(new DiskDevice());
     }
 
 
