@@ -100,7 +100,10 @@ public class PropertyRule implements Rule<JDefinedClass, JDefinedClass> {
         ruleFactory.getAnnotator().propertyField(field, jclass, nodeName, node);
 
         if (isIncludeGetters) {
-            JMethod getter = addGetter(jclass, field, nodeName, node, isRequired(nodeName, node, schema), useOptional(nodeName, node, schema));
+            boolean optional = field.type().isReference()
+                    && (ruleFactory.getGenerationConfig().isUseOptionalForGetters() || useOptional(nodeName, node, schema))
+                    && !isRequired(nodeName, node, schema);
+            JMethod getter = addGetter(jclass, field, nodeName, node, optional);
             ruleFactory.getAnnotator().propertyGetter(getter, jclass, nodeName);
             propertyAnnotations(nodeName, node, schema, getter);
         }
@@ -216,26 +219,12 @@ public class PropertyRule implements Rule<JDefinedClass, JDefinedClass> {
         }
     }
 
-    private JType getReturnType(final JDefinedClass c, final JFieldVar field, final boolean required, final boolean usesOptional) {
-        JType returnType = field.type();
-        if (ruleFactory.getGenerationConfig().isUseOptionalForGetters() || usesOptional) {
-            if (!required && field.type().isReference()) {
-                returnType = c.owner().ref("java.util.Optional").narrow(field.type());
-            }
-        }
-
-        return returnType;
-    }
-
-    private JMethod addGetter(JDefinedClass c, JFieldVar field, String jsonPropertyName, JsonNode node, boolean isRequired, boolean usesOptional) {
-
-        JType type = getReturnType(c, field, isRequired, usesOptional);
-
+    private JMethod addGetter(JDefinedClass c, JFieldVar field, String jsonPropertyName, JsonNode node, boolean optional) {
+        JType type = optional ? c.owner().ref("java.util.Optional").narrow(field.type()) : field.type();
         JMethod getter = c.method(JMod.PUBLIC, type, getGetterName(jsonPropertyName, field.type(), node));
 
         JBlock body = getter.body();
-        if ((ruleFactory.getGenerationConfig().isUseOptionalForGetters() || usesOptional) && !isRequired
-                && field.type().isReference()) {
+        if (optional) {
             body._return(c.owner().ref("java.util.Optional").staticInvoke("ofNullable").arg(field));
         } else {
             body._return(field);

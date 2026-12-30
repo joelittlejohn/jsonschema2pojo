@@ -28,6 +28,7 @@ import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import java.beans.PropertyDescriptor;
 import java.io.File;
+import java.io.IOException;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.AnnotatedParameterizedType;
 import java.lang.reflect.AnnotatedType;
@@ -51,6 +52,7 @@ import org.junit.jupiter.params.ParameterizedClass;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import com.example.ClassWithSizeAnnotation;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 @SuppressWarnings("rawtypes")
 @ParameterizedClass
@@ -257,6 +259,21 @@ public class IncludeJsr303AnnotationsIT {
         Object invalidInstance = createInstanceWithPropertyValue(generatedType, "required", null);
 
         assertNumberOfConstraintViolationsOn(invalidInstance, is(1));
+    }
+
+    @Test
+    public void requiredUsesTheJavaNameFromTheCurrentObject() throws ClassNotFoundException, IOException {
+        ClassLoader loader = schemaRule.generateAndCompile("/schema/jsr303/requiredWithNestedNames.json", "com.example",
+                config("includeJsr303Annotations", true, "useJakartaValidation", useJakartaValidation));
+        Class<?> type = loader.loadClass("com.example.RequiredWithNestedNames");
+
+        // The order's id is an additional property. Only customer.id is renamed to customerId.
+        Object order = new ObjectMapper().readValue("{\"number\":\"A1\",\"id\":\"123\"}", type);
+        assertNumberOfConstraintViolationsOn(order, is(0));
+
+        setInstancePropertyValue(order, "orderNumber", null);
+        setInstancePropertyValue(order, "customerId", "C1");
+        assertNumberOfConstraintViolationsOn(order, is(1));
     }
 
     @Test
