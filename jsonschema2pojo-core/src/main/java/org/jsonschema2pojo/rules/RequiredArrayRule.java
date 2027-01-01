@@ -17,9 +17,9 @@
 package org.jsonschema2pojo.rules;
 
 import java.lang.annotation.Annotation;
-import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.Iterator;
-import java.util.List;
+import java.util.Set;
 
 import javax.annotation.Nonnull;
 
@@ -53,7 +53,7 @@ public class RequiredArrayRule implements Rule<JDefinedClass, JDefinedClass> {
 
     @Override
     public JDefinedClass apply(String nodeName, JsonNode node, JsonNode parent, JDefinedClass jclass, Schema schema) {
-        List<String> requiredFieldMethods = new ArrayList<>();
+        Set<String> requiredFieldMethods = new HashSet<>();
 
         JsonNode properties = schema.getContent().get("properties");
 
@@ -63,11 +63,8 @@ public class RequiredArrayRule implements Rule<JDefinedClass, JDefinedClass> {
                 continue;
             }
 
-            JsonNode propertyNode = null;
-
-            if (properties != null) {
-                propertyNode = properties.findValue(requiredArrayItem);
-            }
+            // A nested property with the same name belongs to a different object.
+            JsonNode propertyNode = properties == null ? null : properties.get(requiredArrayItem);
 
             String fieldName = ruleFactory.getNameHelper().getPropertyName(requiredArrayItem, propertyNode);
             JFieldVar field = jclass.fields().get(fieldName);
@@ -95,7 +92,7 @@ public class RequiredArrayRule implements Rule<JDefinedClass, JDefinedClass> {
         return jclass;
     }
 
-    private void updateGetterSetterJavaDoc(JDefinedClass jclass, List<String> requiredFieldMethods) {
+    private void updateGetterSetterJavaDoc(JDefinedClass jclass, Set<String> requiredFieldMethods) {
         for (Iterator<JMethod> methods = jclass.methods().iterator(); methods.hasNext();) {
             JMethod method = methods.next();
             if (requiredFieldMethods.contains(method.name())) {

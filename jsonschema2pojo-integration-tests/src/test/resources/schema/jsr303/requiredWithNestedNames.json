@@ -1,0 +1,14 @@
+{
+  "type": "object",
+  "properties": {
+    "customer": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "javaName": "customerId" }
+      }
+    },
+    "number": { "type": "string", "javaName": "orderNumber" },
+    "customerId": { "type": "string" }
+  },
+  "required": ["number", "id"]
+}

@@ -67,6 +67,10 @@ public class NotRequiredRule implements Rule<JDocCommentable, JDocCommentable> {
     @Override
     public JDocCommentable apply(String nodeName, JsonNode node, JsonNode parent, JDocCommentable generatableType, Schema schema) {
 
+        if (!(generatableType instanceof JFieldVar) || !ruleFactory.getGenerationConfig().isIncludeJsr305Annotations()) {
+            return generatableType;
+        }
+
         // Since NotRequiredRule is executed for all fields that do not have "required" present,
         // we need to recognize whether the field is part of the RequiredArrayRule.
         JsonNode requiredArray = schema.getContent().get("required");
@@ -80,11 +84,8 @@ public class NotRequiredRule implements Rule<JDocCommentable, JDocCommentable> {
             }
         }
 
-        if (ruleFactory.getGenerationConfig().isIncludeJsr305Annotations()
-                && generatableType instanceof JFieldVar) {
-            generatableType.javadoc().append(NOT_REQUIRED_COMMENT_TEXT);
-            ((JFieldVar) generatableType).annotate(Nullable.class);
-        }
+        generatableType.javadoc().append(NOT_REQUIRED_COMMENT_TEXT);
+        ((JFieldVar) generatableType).annotate(Nullable.class);
 
         return generatableType;
     }
