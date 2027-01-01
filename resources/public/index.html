@@ -1,69 +1,101 @@
 <!DOCTYPE html>
 
-<html lang="en">
+<html lang="en" data-bs-theme="light">
 
   <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>jsonschema2pojo</title>
-    <meta http-equiv="content-type" content="text/html; charset=utf-8">
     <meta name="description" content="Generate Plain Old Java Objects from JSON or JSON-Schema.">
     <meta name="keywords" content="json, jsonschema, pojo, java, javascript, jsonschema2java, jsonschema2pojo, jsonschema2dto, code generation, dto">
+    <meta name="color-scheme" content="light dark">
 
-    <link href="https://joelittlejohn.github.io/jsonschema2pojo/resources/public/lib/bootstrap.min.css" rel="stylesheet">
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.8.1/jquery.min.js"></script>
-    <script src="https://netdna.bootstrapcdn.com/twitter-bootstrap/2.1.1/js/bootstrap.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/1.5.5/clipboard.min.js"></script>
-    <script src="https://joelittlejohn.github.io/jsonschema2pojo/resources/public/lib/codemirror-compressed.js"></script>
-    <script src="https://joelittlejohn.github.io/jsonschema2pojo/resources/public/lib/runmode.js"></script>
-    <script src="https://joelittlejohn.github.io/jsonschema2pojo/resources/public/lib/js.cookie.js"></script>
-    <script src="https://joelittlejohn.github.io/jsonschema2pojo/resources/public/index.js"></script>
-
-    <link rel="stylesheet" href="https://joelittlejohn.github.io/jsonschema2pojo/resources/public/lib/codemirror.css">
-    <link rel="stylesheet" href="https://joelittlejohn.github.io/jsonschema2pojo/resources/public/lib/eclipse.css">
-    <link rel="stylesheet" href="https://joelittlejohn.github.io/jsonschema2pojo/resources/public/index.css">
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.5.0/css/font-awesome.min.css">
     <link rel="canonical" href="https://www.jsonschema2pojo.org">
     <link rel="icon" href="/favicon.ico" sizes="32x32">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 
-    <style>#forkongithub a{background:#000;color:#fff;text-decoration:none;font-family:arial, sans-serif;text-align:center;font-weight:bold;padding:5px 40px;font-size:1rem;line-height:2rem;position:relative;transition:0.5s;}#forkongithub a:hover{background:#060;color:#fff;}#forkongithub a::before,#forkongithub a::after{content:"";width:100%;display:block;position:absolute;top:1px;left:0;height:1px;background:#fff;}#forkongithub a::after{bottom:1px;top:auto;}@media screen and (min-width:200px){#forkongithub{position:absolute;display:block;top:0;right:0;width:200px;overflow:hidden;height:200px;}#forkongithub a{width:200px;position:absolute;top:60px;right:-60px;transform:rotate(45deg);-webkit-transform:rotate(45deg);box-shadow:4px 4px 10px rgba(0,0,0,0.8);}}</style>
+    <script>
+      // choose the theme before the page is painted: a saved choice wins, otherwise follow the system setting
+      (function () {
+        var theme = null;
+        try { theme = localStorage.getItem('theme'); } catch (e) {}
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.setAttribute('data-bs-theme', theme);
+      })();
+    </script>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.21/codemirror.min.css" integrity="sha384-+yu/aRBj6vcneAvmF5a9GnugX+oBXin9PIagi4luaaD4tgG0uTA4LU6LRtE053dS" crossorigin="anonymous">
+    <link rel="stylesheet" href="/index.css">
+
+    <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.21/codemirror.min.js" integrity="sha384-xfmso8UFYhkuzyZivaGgwCrv2xhUIJqHlbcU2uYmjMr0nN6X9xcWPWSZRIuz0688" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.21/mode/javascript/javascript.min.js" integrity="sha384-v2Wcvt74JqXpPYp+aWBqBgtoZkIBpy7eBmUMdyxRZy0EhrSEVPqGAZKosLi6DHun" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.21/mode/yaml/yaml.min.js" integrity="sha384-iH99A0Tp33Q3lZ5pFlmEmmLdkXkSB8xfV5cN4JSV6n82qQW79EwybixCACdDDPvT" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.21/mode/clike/clike.min.js" integrity="sha384-RsCYA8M4HzCX82U+VrlD+QewPTlOV9nOfw2+764lykjHpADVZBco3m+zeS1FSVhf" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.21/addon/runmode/runmode.min.js" integrity="sha384-36Mi3YHl0fJx5hDALWJhYtyb3A9bcOSjLgQyIMsPsX4lhIfQiks9o3Q9Aq/SiyQn" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.21/addon/edit/matchbrackets.min.js" integrity="sha384-rx9cZpNg1iM0NVMfy9xMNVJGi+YZKiLwMoRPTK5f1M3/Gyqie4KFPKL3ncS8S4+O" crossorigin="anonymous"></script>
+    <script defer src="/index.js"></script>
   </head>
 
   <body>
 
-    <span id="forkongithub"><a href="https://github.com/joelittlejohn/jsonschema2pojo">Fork me on GitHub</a></span>
+    <nav class="navbar navbar-expand site-nav border-bottom">
+      <div class="container-xl">
+        <a class="navbar-brand d-flex align-items-center gap-2" href="/">
+          <img src="/favicon.svg" width="28" height="28" alt="">
+          <h1>jsonschema2pojo</h1>
+        </a>
+        <ul class="navbar-nav ms-auto align-items-center">
+          <li class="nav-item d-none d-sm-block">
+            <a class="nav-link" href="#reference">Reference</a>
+          </li>
+          <li class="nav-item ms-2">
+            <a class="btn btn-sm btn-neutral d-inline-flex align-items-center gap-2" href="https://github.com/joelittlejohn/jsonschema2pojo" target="_blank" rel="noopener" aria-label="Star jsonschema2pojo on GitHub">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+              Star
+              <span id="star-count" class="star-count d-none"></span>
+            </a>
+          </li>
+          <li class="nav-item ms-2">
+            <button type="button" id="theme-toggle" class="btn btn-sm btn-neutral d-flex align-items-center p-2" aria-label="Switch between light and dark theme">
+              <svg class="theme-icon-dark" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3.05 3.05l1.06 1.06M11.89 11.89l1.06 1.06M3.05 12.95l1.06-1.06M11.89 4.11l1.06-1.06"/></svg>
+              <svg class="theme-icon-light" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 8.53A6 6 0 1 1 7.47 2 4.67 4.67 0 0 0 14 8.53z"/></svg>
+            </button>
+          </li>
+        </ul>
+      </div>
+    </nav>
 
-    <div class="container">
+    <main class="container-xl py-4">
 
-      <h1>jsonschema2pojo
-        <div style="display: inline; margin-left: 16em; font-size: 0.5em;">
-          <iframe style="display: inline;" src="https://ghbtns.com/github-btn.html?user=joelittlejohn&repo=jsonschema2pojo&type=watch&count=true" allowtransparency="true" frameborder="0" scrolling="0" width="100" height="20"></iframe>
-          <div style="display: inline;">
-            <a href="https://twitter.com/share" class="twitter-share-button" data-url="http://www.jsonschema2pojo.org" data-text="Generate Java types from JSON, online!" data-dnt="true">Tweet</a>
-            <script>!function(d,s,id){var js,fjs=d.getElementsByTagName(s)[0],p=/^http:/.test(d.location)?'http':'https';if(!d.getElementById(id)){js=d.createElement(s);js.id=id;js.src=p+'://platform.twitter.com/widgets.js';fjs.parentNode.insertBefore(js,fjs);}}(document, 'script', 'twitter-wjs');</script>
-          </div>
-        </div>
-      </h1>
-
-
-      <p class="lead" style="float: left">
+      <p class="lead mb-4">
         Generate Plain Old Java Objects from JSON or JSON-Schema.
       </p>
 
-      <form id="form" method="post">
-        <div class="row">
-          <div class="span10">
-              <label style="display: inline-block;">
-                Package
-                <input id="targetpackage" name="targetpackage" value="com.example">
-              </label>
-            <label style="display: inline-block; margin-left: 2em;">
-              Class name
-              <input id="classname" name="classname" value="Example">
-            </label>
+      <form id="form" method="post" novalidate>
+        <div class="row g-4">
 
-          </div>
-          <div class="span6">
-            <textarea id="schema" name="schema">
+          <div class="col-lg-7">
+            <div class="card shadow-sm h-100">
+              <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <span class="fw-semibold">Source</span>
+                <div class="choice-row" role="group" aria-label="Source type">
+                  <input type="radio" class="btn-check" name="sourcetype" id="sourceType1" value="jsonschema" checked>
+                  <label class="btn btn-choice" for="sourceType1">JSON Schema</label>
+                  <input type="radio" class="btn-check" name="sourcetype" id="sourceType2" value="json">
+                  <label class="btn btn-choice" for="sourceType2">JSON</label>
+                  <input type="radio" class="btn-check" name="sourcetype" id="sourceType3" value="yamlschema">
+                  <label class="btn btn-choice" for="sourceType3">YAML Schema</label>
+                  <input type="radio" class="btn-check" name="sourcetype" id="sourceType4" value="yaml">
+                  <label class="btn btn-choice" for="sourceType4">YAML</label>
+                </div>
+              </div>
+
+              <div class="editor-wrap">
+                <textarea id="schema" name="schema" aria-label="JSON Schema or example JSON">
 {
   "type":"object",
   "properties": {
@@ -78,188 +110,190 @@
     }
   }
 }</textarea>
+              </div>
 
-            <div class="form-section">
-
-                <button class="btn submit" id="preview-button" data-loading-text="Generating...">Preview <i class="fa fa-eye"></i></button>
-                <button class="btn submit" id="zip-button" data-loading-text="Generating...">Zip <i class="fa fa-file-archive-o"></i></button>
-                <a id="download-zip-link" class="hide"></a>
-
+              <div class="card-footer">
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                  <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2" id="preview-button">
+                    <span class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2.25"/></svg>
+                    Preview
+                  </button>
+                  <button type="button" class="btn btn-neutral d-inline-flex align-items-center gap-2" id="zip-button">
+                    <span class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v8M4.5 7 8 10.5 11.5 7M2.5 13.5h11"/></svg>
+                    Zip
+                  </button>
+                  <a id="download-zip-link" class="d-none ms-2"></a>
+                </div>
+                <div id="alert-area" aria-live="polite"></div>
+              </div>
             </div>
-
           </div>
-          <div class="span4">
-            <div class="form-section">
-              Source type:<br>
-              <label class="radio inline">
-                <input type="radio" name="sourcetype"
-                       id="sourceType1" value="jsonschema" checked>
-                JSON Schema
-              </label>
-              <label class="radio inline">
-                <input type="radio" name="sourcetype"
-                       id="sourceType2" value="json">
-                JSON
-              </label><br>
-              <label class="radio inline">
-                <input type="radio" name="sourcetype"
-                       id="sourceType3" value="yamlschema" checked>
-                YAML Schema
-              </label>
-              <label class="radio inline">
-                <input type="radio" name="sourcetype"
-                       id="sourceType4" value="yaml">
-                YAML
-              </label>
-            </div>
 
-            <div class="form-section">
-              Annotation style:<br>
-              <label class="radio inline" style="width: 6em;">
-                <input type="radio" name="annotationstyle"
-                       id="annotationStyle1" value="jackson2" checked>
-                Jackson 2.x
-              </label>
-              <label class="radio inline" style="width: 6em;">
-                <input type="radio" name="annotationstyle"
-                       id="annotationStyle2" value="gson">
-                Gson
-              </label>
-              <label class="radio inline">
-                <input type="radio" name="annotationstyle"
-                       id="annotationStyle3" value="moshi1">
-                Moshi
-              </label><br>
-              <label class="radio inline" style="width: 6em;">
-                <input type="radio" name="annotationstyle"
-                       id="annotationStyle4" value="jsonb1">
-                JSON-B 1.x
-              </label>
-              <label class="radio inline" style="width: 6em;">
-                <input type="radio" name="annotationstyle"
-                       id="annotationStyle5" value="jsonb2">
-                JSON-B 2.x
-              </label>
-              <label class="radio inline">
-                <input type="radio" name="annotationstyle"
-                       id="annotationStyle6" value="none">
-                None
-              </label>
-            </div>
-            <div class="form-section">
-              Validation annotations:<br>
-              <label class="radio inline" style="width: 6em;">
-                <input type="radio" name="validationstyle"
-                       id="validationStyle1" value="javax.validation">
-                javax.validation
-              </label><br>
-              <label class="radio inline" style="width: 3em;">
-                <input type="radio" name="validationstyle"
-                       id="validationStyle2" value="jakarta.validation">
-                jakarta.validation
-              </label><br>
-              <label class="radio inline" style="width: 3em;">
-                <input type="radio" name="validationstyle"
-                       id="validationStyle3" value="" checked>
-                None
-              </label>
-            </div>
-            <label class="form-section checkbox">
-              <input name="generatebuilders" value="true" type="checkbox">Generate builder methods
-            </label>
-            <label class="checkbox">
-              <input name="useprimitives" value="true" type="checkbox">Use primitive types
-            </label>
-            <label class="checkbox">
-              <input name="uselongintegers" value="true" type="checkbox">Use long integers
-            </label>
-            <label class="checkbox">
-              <input name="usedoublenumbers" value="true" type="checkbox" checked="checked">Use double numbers
-            </label>
-            <label class="checkbox">
-              <input name="usejodadates" value="true" type="checkbox">Use Joda dates
-            </label>
-            <label class="checkbox">
-              <input name="includeaccessors" value="true" type="checkbox" checked="checked">Include getters and setters
-            </label>
-            <label class="checkbox">
-              <input name="includeconstructors" value="true" type="checkbox">Include constructors
-            </label>
-            <label class="checkbox">
-              <input name="includehashcodeandequals" value="true" type="checkbox">Include <code>hashCode</code> and <code>equals</code>
-            </label>
-            <label class="checkbox">
-              <input name="includetostring" value="true" type="checkbox">Include <code>toString</code>
-            </label>
-            <label class="checkbox">
-              <input name="includeadditionalproperties" value="true" type="checkbox" checked="checked">Allow additional properties
-            </label>
-            <label class="checkbox">
-              <input name="serializable" value="true" type="checkbox">Make classes serializable
-            </label>
-            <label class="checkbox">
-              <input name="parcelable" value="true" type="checkbox">Make classes parcelable
-            </label>
-            <label class="checkbox">
-              <input name="initializecollections" value="true" type="checkbox">Initialize collections
-            </label>
+          <div class="col-lg-5">
+            <div class="card shadow-sm h-100">
+              <div class="card-header fw-semibold">Options</div>
+              <div class="card-body">
 
-            <div class="control-group">
-              <label>
-                Property word delimiters:
-                <input id="propertyworddelimiters" name="propertyworddelimiters" value="- _" style="width: 2em;">
-              </label>
-            </div>
+                <div class="row g-3 option-group">
+                  <div class="col-sm-7">
+                    <label class="option-label d-block" for="targetpackage">Package</label>
+                    <input class="form-control form-control-sm font-monospace" id="targetpackage" name="targetpackage" value="com.example" autocomplete="off" spellcheck="false">
+                  </div>
+                  <div class="col-sm-5">
+                    <label class="option-label d-block" for="classname">Class name</label>
+                    <input class="form-control form-control-sm font-monospace" id="classname" name="classname" value="Example" autocomplete="off" spellcheck="false">
+                  </div>
+                </div>
 
+                <fieldset class="option-group">
+                  <legend>Annotation style</legend>
+                  <div class="choice-row">
+                    <input type="radio" class="btn-check" name="annotationstyle" id="annotationStyle1" value="jackson2" checked>
+                    <label class="btn btn-choice" for="annotationStyle1">Jackson 2.x</label>
+                    <input type="radio" class="btn-check" name="annotationstyle" id="annotationStyle2" value="gson">
+                    <label class="btn btn-choice" for="annotationStyle2">Gson</label>
+                    <input type="radio" class="btn-check" name="annotationstyle" id="annotationStyle3" value="moshi1">
+                    <label class="btn btn-choice" for="annotationStyle3">Moshi</label>
+                    <input type="radio" class="btn-check" name="annotationstyle" id="annotationStyle4" value="jsonb1">
+                    <label class="btn btn-choice" for="annotationStyle4">JSON-B 1.x</label>
+                    <input type="radio" class="btn-check" name="annotationstyle" id="annotationStyle5" value="jsonb2">
+                    <label class="btn btn-choice" for="annotationStyle5">JSON-B 2.x</label>
+                    <input type="radio" class="btn-check" name="annotationstyle" id="annotationStyle6" value="none">
+                    <label class="btn btn-choice" for="annotationStyle6">None</label>
+                  </div>
+                </fieldset>
+
+                <fieldset class="option-group">
+                  <legend>Validation annotations</legend>
+                  <div class="choice-row">
+                    <input type="radio" class="btn-check" name="validationstyle" id="validationStyle3" value="" checked>
+                    <label class="btn btn-choice" for="validationStyle3">None</label>
+                    <input type="radio" class="btn-check" name="validationstyle" id="validationStyle1" value="javax.validation">
+                    <label class="btn btn-choice" for="validationStyle1">javax.validation</label>
+                    <input type="radio" class="btn-check" name="validationstyle" id="validationStyle2" value="jakarta.validation">
+                    <label class="btn btn-choice" for="validationStyle2">jakarta.validation</label>
+                  </div>
+                </fieldset>
+
+                <fieldset class="option-group">
+                  <legend>Types</legend>
+                  <div class="option-grid">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" name="useprimitives" id="useprimitives" value="true">
+                      <label class="form-check-label" for="useprimitives">Use primitive types</label>
+                    </div>
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" name="uselongintegers" id="uselongintegers" value="true">
+                      <label class="form-check-label" for="uselongintegers">Use long integers</label>
+                    </div>
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" name="usedoublenumbers" id="usedoublenumbers" value="true" checked>
+                      <label class="form-check-label" for="usedoublenumbers">Use double numbers</label>
+                    </div>
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" name="usejodadates" id="usejodadates" value="true">
+                      <label class="form-check-label" for="usejodadates">Use Joda dates</label>
+                    </div>
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" name="initializecollections" id="initializecollections" value="true">
+                      <label class="form-check-label" for="initializecollections">Initialize collections</label>
+                    </div>
+                  </div>
+                </fieldset>
+
+                <fieldset class="option-group">
+                  <legend>Methods</legend>
+                  <div class="option-grid">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" name="includeaccessors" id="includeaccessors" value="true" checked>
+                      <label class="form-check-label" for="includeaccessors">Include getters and setters</label>
+                    </div>
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" name="generatebuilders" id="generatebuilders" value="true">
+                      <label class="form-check-label" for="generatebuilders">Generate builder methods</label>
+                    </div>
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" name="includeconstructors" id="includeconstructors" value="true">
+                      <label class="form-check-label" for="includeconstructors">Include constructors</label>
+                    </div>
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" name="includehashcodeandequals" id="includehashcodeandequals" value="true">
+                      <label class="form-check-label" for="includehashcodeandequals">Include <code>hashCode</code> and <code>equals</code></label>
+                    </div>
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" name="includetostring" id="includetostring" value="true">
+                      <label class="form-check-label" for="includetostring">Include <code>toString</code></label>
+                    </div>
+                  </div>
+                </fieldset>
+
+                <fieldset class="option-group">
+                  <legend>Classes</legend>
+                  <div class="option-grid">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" name="includeadditionalproperties" id="includeadditionalproperties" value="true" checked>
+                      <label class="form-check-label" for="includeadditionalproperties">Allow additional properties</label>
+                    </div>
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" name="serializable" id="serializable" value="true">
+                      <label class="form-check-label" for="serializable">Make classes serializable</label>
+                    </div>
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" name="parcelable" id="parcelable" value="true">
+                      <label class="form-check-label" for="parcelable">Make classes parcelable</label>
+                    </div>
+                  </div>
+                </fieldset>
+
+                <div class="option-group">
+                  <label class="option-label d-block" for="propertyworddelimiters">Property word delimiters</label>
+                  <input class="form-control form-control-sm font-monospace" id="propertyworddelimiters" name="propertyworddelimiters" value="- _" autocomplete="off" spellcheck="false">
+                </div>
+
+              </div>
+            </div>
           </div>
+
         </div>
       </form>
 
-      <div id="preview-modal" class="modal hide fade">
-        <div class="modal-header">
-          <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
-          <button type="button" id="copy-button" class="btn submit" data-clipboard-target="#preview" style="float: right;">Copy to Clipboard <i class="fa fa-clipboard"></i></button>
-          <h3>Preview</h3>
-        </div>
-        <div id="preview" class="modal-body CodeMirror" style="overflow: auto">
-        </div>
-      </div>
-
-      <div id="alert-area">
-      </div>
-
-      <div class="row form-section">
-        <div class="span2">
-            Use this tool offline:
-        </div>
-        <div class="span2">
-          <a href="https://github.com/joelittlejohn/jsonschema2pojo/wiki/Getting-Started#wiki-the-maven-plugin">
-            Maven plugin
-          </a>
-        </div>
-        <div class="span2">
-          <a href="https://github.com/joelittlejohn/jsonschema2pojo/tree/master/jsonschema2pojo-gradle-plugin">
-            Gradle plugin
-          </a>
-        </div>
-        <div class="span2">
-          <a href="https://github.com/joelittlejohn/jsonschema2pojo/pull/1743#issuecomment-3828314832">
-            Ant task
-          </a>
-        </div>
-        <div class="span2">
-          <a href="https://github.com/joelittlejohn/jsonschema2pojo/wiki/Getting-Started#wiki-the-command-line-interface">
-            CLI
-          </a>
-        </div>
-        <div class="span2">
-          <a href="https://github.com/joelittlejohn/jsonschema2pojo/wiki/Getting-Started#using-jsonschema2pojo-within-your-java-project-embedded">
-            Java API
-          </a>
+      <div class="modal fade" id="preview-modal" tabindex="-1" aria-labelledby="preview-title" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h2 class="modal-title fs-5" id="preview-title">Preview</h2>
+              <button type="button" id="copy-button" class="btn btn-sm btn-neutral d-inline-flex align-items-center gap-2 ms-auto">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2"/></svg>
+                <span class="copy-label">Copy to clipboard</span>
+              </button>
+              <button type="button" class="btn-close ms-3" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-0">
+              <pre id="preview" class="code-block cm-s-default m-0"></pre>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div class="row form-section">
+      <section class="mt-5">
+        <h2 class="h5 mb-3">Use this tool offline</h2>
+        <div class="d-flex flex-wrap gap-2">
+          <a class="btn btn-neutral d-inline-flex align-items-center gap-2" href="https://github.com/joelittlejohn/jsonschema2pojo/wiki/Getting-Started#the-maven-plugin" target="_blank" rel="noopener">Maven plugin <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5h-3a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-3M9.5 2.5h4v4M13.5 2.5l-6 6"/></svg><span class="visually-hidden">(opens in a new tab)</span></a>
+          <a class="btn btn-neutral d-inline-flex align-items-center gap-2" href="https://github.com/joelittlejohn/jsonschema2pojo/tree/master/jsonschema2pojo-gradle-plugin" target="_blank" rel="noopener">Gradle plugin <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5h-3a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-3M9.5 2.5h4v4M13.5 2.5l-6 6"/></svg><span class="visually-hidden">(opens in a new tab)</span></a>
+          <a class="btn btn-neutral d-inline-flex align-items-center gap-2" href="https://github.com/joelittlejohn/jsonschema2pojo/pull/1743#issuecomment-3828314832" target="_blank" rel="noopener">Ant task <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5h-3a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-3M9.5 2.5h4v4M13.5 2.5l-6 6"/></svg><span class="visually-hidden">(opens in a new tab)</span></a>
+          <a class="btn btn-neutral d-inline-flex align-items-center gap-2" href="https://github.com/joelittlejohn/jsonschema2pojo/wiki/Getting-Started#the-command-line-interface" target="_blank" rel="noopener">CLI <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5h-3a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-3M9.5 2.5h4v4M13.5 2.5l-6 6"/></svg><span class="visually-hidden">(opens in a new tab)</span></a>
+          <a class="btn btn-neutral d-inline-flex align-items-center gap-2" href="https://github.com/joelittlejohn/jsonschema2pojo/wiki/Getting-Started#using-jsonschema2pojo-within-your-java-project-embedded" target="_blank" rel="noopener">Java API <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5h-3a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-3M9.5 2.5h4v4M13.5 2.5l-6 6"/></svg><span class="visually-hidden">(opens in a new tab)</span></a>
+        </div>
+      </section>
+
+      <section id="reference" class="mt-5">
+        <div class="row g-4">
+          <div class="col-lg-3 d-none d-lg-block">
+            <nav id="reference-toc" class="reference-toc nav flex-column sticky-top" aria-label="Reference contents"></nav>
+          </div>
+          <div class="col-lg-9 reference-content">
 <h2>Reference</h2>
 <h3>properties</h3>
 <p>For each property present in the 'properties' definition, we add a property to a given Java class according to the <a href="http://www.oracle.com/technetwork/java/javase/documentation/spec-136004.html" rel="nofollow">JavaBeans spec</a>. A private field is added to the parent class, along with accompanying accessor methods (getter and setter).</p>
@@ -955,22 +989,18 @@ annotated to allow Jackson to marshal/unmarshal unrecognised (additional) proper
 }</pre></div>
 <p>In the above example, only <code>notExcluded</code> will be inlcuded in <code>equals()</code> and <code>hashCode()</code>.</p>
 
+          </div>
         </div>
+      </section>
 
-      <p class="muted form-section">
-        <small>
-          © 2012-2018 Joe Littlejohn
-        </small>
+    </main>
+
+    <footer class="container-xl pb-4">
+      <p class="text-body-secondary small border-top pt-3 mb-0">
+        © 2012-2018 Joe Littlejohn
       </p>
-    </div>
+    </footer>
+
   </body>
-
-  <script type="text/javascript">
-    $(function () {
-      $('[data-toggle="tooltip"]').tooltip()
-    })
-
-    new Clipboard("#copy-button");
-  </script>
 
 </html>
