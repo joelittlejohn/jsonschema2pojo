@@ -1,0 +1,28 @@
+# jsonschema2pojo
+
+> jsonschema2pojo generates Java types from JSON Schema (or from example JSON or YAML) at build time, annotated for Jackson 2.x, Jackson 3.x, Gson, Moshi or JSON-B. It runs as a Maven plugin, a Gradle plugin, a command line tool or a Java library. Current release: 1.3.4.
+
+Things to know before using it:
+
+- Maven: plugin `org.jsonschema2pojo:jsonschema2pojo-maven-plugin:1.3.4`, goal `generate`, bound to `generate-sources` by default.
+- Gradle: plugin id `org.jsonschema2pojo`, configured in a `jsonSchema2Pojo { }` block.
+- Command line: `jsonschema2pojo --source <file, directory or URL> --target <directory>`; `jsonschema2pojo --help` lists every flag. Install with `brew install jsonschema2pojo` or from the GitHub releases.
+- Library: `org.jsonschema2pojo:jsonschema2pojo-core:1.3.4`.
+- The same options exist in every front end: camelCase in Maven and Gradle, dashed flags on the command line.
+- Individual schemas can steer generation with extension keywords such as `javaType`, `existingJavaType`, `javaName`, `javaEnums` and `javaInterfaces`.
+
+## Docs
+
+- [Getting started](https://raw.githubusercontent.com/wiki/joelittlejohn/jsonschema2pojo/Getting-Started.md): minimal setup for Maven, the command line and embedded use
+- [Reference](https://raw.githubusercontent.com/wiki/joelittlejohn/jsonschema2pojo/Reference.md): which JSON Schema keywords are supported, the Java each one produces, and the extension keywords
+- [Gradle plugin](https://raw.githubusercontent.com/joelittlejohn/jsonschema2pojo/master/jsonschema2pojo-gradle-plugin/README.md): setup for Groovy and Kotlin builds, with every option shown in context
+- [Maven plugin `generate` goal](https://joelittlejohn.github.io/jsonschema2pojo/site/1.3.4/generate-mojo.html): every Maven parameter with its default (HTML)
+- [Configuration options](https://raw.githubusercontent.com/joelittlejohn/jsonschema2pojo/jsonschema2pojo-1.3.4/jsonschema2pojo-core/src/main/java/org/jsonschema2pojo/GenerationConfig.java): the authoritative description of each option, as Javadoc on the config interface
+- [Command line flags](https://raw.githubusercontent.com/joelittlejohn/jsonschema2pojo/jsonschema2pojo-1.3.4/jsonschema2pojo-cli/src/main/java/org/jsonschema2pojo/cli/Arguments.java): the source of `--help`
+
+## Optional
+
+- [Changelog](https://raw.githubusercontent.com/joelittlejohn/jsonschema2pojo/master/CHANGELOG.md)
+- [Javadocs](https://joelittlejohn.github.io/jsonschema2pojo/javadocs/1.3.4/)
+- [Online generator](https://www.jsonschema2pojo.org/)
+- [Contributing](https://raw.githubusercontent.com/joelittlejohn/jsonschema2pojo/master/CONTRIBUTING.md)
