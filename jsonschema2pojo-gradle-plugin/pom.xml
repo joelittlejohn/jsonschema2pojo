@@ -167,6 +167,11 @@
                     <plugin>
                         <groupId>com.bluetrainsoftware.maven</groupId>
                         <artifactId>groovydoc-maven-plugin</artifactId>
+                        <configuration>
+                            <additionalSourceDirectories>
+                                <additionalSourceDirectory>${project.basedir}/src/main/groovy</additionalSourceDirectory>
+                            </additionalSourceDirectories>
+                        </configuration>
                         <executions>
                             <execution>
                                 <id>attach-docs</id>
