@@ -1,4 +1,4 @@
-# jsonschema2pojo [![Build Status](https://github.com/joelittlejohn/jsonschema2pojo/actions/workflows/ci.yml/badge.svg?query=branch%3Amaster)](https://github.com/joelittlejohn/jsonschema2pojo/actions/workflows/ci.yml?query=branch%3Amaster) [![Maven Central](https://img.shields.io/maven-central/v/org.jsonschema2pojo/jsonschema2pojo)](https://central.sonatype.com/search?q=org.jsonschema2pojo)
+# jsonschema2pojo [![Build Status](https://github.com/joelittlejohn/jsonschema2pojo/actions/workflows/ci.yml/badge.svg?query=branch%3Amaster)](https://github.com/joelittlejohn/jsonschema2pojo/actions/workflows/ci.yml?query=branch%3Amaster) [![Maven Central](https://img.shields.io/maven-central/v/org.jsonschema2pojo/jsonschema2pojo)](https://central.sonatype.com/search?q=org.jsonschema2pojo) [![License](https://img.shields.io/github/license/joelittlejohn/jsonschema2pojo)](LICENSE)
 
 _jsonschema2pojo_ generates Java types from JSON Schema (or example JSON) and can annotate those types for data-binding with Jackson 2.x, Jackson 3.x, or Gson.
 
