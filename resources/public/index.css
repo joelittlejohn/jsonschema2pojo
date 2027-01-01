@@ -1,307 +1,54 @@
-/* Colours that Bootstrap does not provide: the brand accent and the syntax highlighting palette */
+/* CodeMirror overrides */
 
-:root {
-  --j2p-accent: #c8402f;
-  --j2p-accent-hover: #b03626;
-  --j2p-accent-active: #9c2f21;
-
-  --tok-keyword: #cf222e;
-  --tok-string: #0a3069;
-  --tok-constant: #0550ae;
-  --tok-name: #6639ba;
-  --tok-variable: #953800;
-  --tok-tag: #116329;
-  --tok-comment: #6e7781;
+.CodeMirror-scroll {
+  height: 58em;
+}
+.CodeMirror {
+  border: 1px solid #aaa
 }
 
-[data-bs-theme="dark"] {
-  --tok-keyword: #ff7b72;
-  --tok-string: #a5d6ff;
-  --tok-constant: #79c0ff;
-  --tok-name: #d2a8ff;
-  --tok-variable: #ffa657;
-  --tok-tag: #7ee787;
-  --tok-comment: #8b949e;
+/* Bootstrap overrides */
+
+.modal.fade {
+  -webkit-transition: none;
+  -moz-transition: none;
+  -ms-transition: none;
+  -o-transition: none;
+  transition: none;
+}
+div.alert {
+  background-color: #df5d5c;
+}
+div.span2 {
+  margin-left: 1em;
 }
 
-body {
-  background-color: var(--bs-tertiary-bg);
+body, label {
+  font-size: 0.9em
+}
+/* misc */
+
+.form-section {
+  margin-top: 1em;
+}
+.btn.submit {
+  margin-right: 1em;
 }
 
-/* inline code is neutral, so pages full of type names are not a wall of colour */
-code {
-  padding: 0.1em 0.3em;
-  color: var(--bs-emphasis-color);
-  background-color: var(--bs-secondary-bg);
-  border-radius: 0.25rem;
+#preview-modal {
+    width: 60%;
+    height: 80%;
+    margin: 0;
+    top: 10%;
+    left: 20%;
 }
 
-/* Header */
-
-.site-nav {
-  background-color: var(--bs-body-bg);
+#preview {
+    position: absolute;
+    height: auto;
+    max-height: 95%;
+    top: 50px;
+    bottom: 0px;
+    left: 0px;
+    right: 0px;
 }
-.site-nav h1 {
-  font-size: 1.125rem;
-  font-weight: 600;
-  margin: 0;
-}
-.star-count {
-  padding-left: 0.5rem;
-  border-left: 1px solid var(--bs-border-color);
-  font-variant-numeric: tabular-nums;
-}
-
-/* the toggle shows the theme it switches to: a sun while dark, a moon while light */
-[data-bs-theme="light"] .theme-icon-dark,
-[data-bs-theme="dark"] .theme-icon-light {
-  display: none;
-}
-
-/* The main action uses the brand colour; everything else stays neutral */
-
-.btn-primary {
-  --bs-btn-bg: var(--j2p-accent);
-  --bs-btn-border-color: var(--j2p-accent);
-  --bs-btn-hover-bg: var(--j2p-accent-hover);
-  --bs-btn-hover-border-color: var(--j2p-accent-hover);
-  --bs-btn-active-bg: var(--j2p-accent-active);
-  --bs-btn-active-border-color: var(--j2p-accent-active);
-  --bs-btn-disabled-bg: var(--j2p-accent);
-  --bs-btn-disabled-border-color: var(--j2p-accent);
-  --bs-btn-focus-shadow-rgb: 200, 64, 47;
-}
-
-/* Secondary buttons: readable in both themes, unlike Bootstrap's grey outline which looks disabled on dark */
-
-.btn-neutral {
-  --bs-btn-color: var(--bs-body-color);
-  --bs-btn-bg: var(--bs-body-bg);
-  --bs-btn-border-color: var(--bs-border-color);
-  --bs-btn-hover-color: var(--bs-emphasis-color);
-  --bs-btn-hover-bg: var(--bs-tertiary-bg);
-  --bs-btn-hover-border-color: var(--bs-secondary-color);
-  --bs-btn-active-color: var(--bs-emphasis-color);
-  --bs-btn-active-bg: var(--bs-secondary-bg);
-  --bs-btn-active-border-color: var(--bs-secondary-color);
-  --bs-btn-disabled-color: var(--bs-secondary-color);
-  --bs-btn-disabled-bg: var(--bs-body-bg);
-  --bs-btn-disabled-border-color: var(--bs-border-color);
-  --bs-btn-focus-shadow-rgb: 110, 119, 129;
-}
-
-/* Radio choices shown as a row of small buttons */
-
-.choice-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.375rem;
-}
-.btn-choice {
-  --bs-btn-padding-y: 0.25rem;
-  --bs-btn-padding-x: 0.625rem;
-  --bs-btn-font-size: 0.875rem;
-  --bs-btn-color: var(--bs-body-color);
-  --bs-btn-bg: var(--bs-body-bg);
-  --bs-btn-border-color: var(--bs-border-color);
-  --bs-btn-hover-color: var(--bs-body-color);
-  --bs-btn-hover-bg: var(--bs-tertiary-bg);
-  --bs-btn-hover-border-color: var(--bs-secondary-color);
-  --bs-btn-active-color: var(--bs-body-bg);
-  --bs-btn-active-bg: var(--bs-emphasis-color);
-  --bs-btn-active-border-color: var(--bs-emphasis-color);
-  --bs-btn-focus-shadow-rgb: 110, 119, 129;
-}
-
-/* Option groups */
-
-.option-group {
-  margin-bottom: 1.25rem;
-}
-.option-group:last-child {
-  margin-bottom: 0;
-}
-.option-group > legend,
-.option-label {
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--bs-secondary-color);
-  margin-bottom: 0.5rem;
-}
-.option-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr));
-  gap: 0.25rem 1rem;
-  font-size: 0.875rem;
-}
-.option-grid .form-check {
-  margin-bottom: 0;
-}
-.form-check-input:checked {
-  background-color: var(--bs-emphasis-color);
-  border-color: var(--bs-emphasis-color);
-}
-[data-bs-theme="dark"] .form-check-input:checked[type="checkbox"] {
-  --bs-form-check-bg-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23212529' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e");
-}
-.form-control:focus,
-.form-check-input:focus {
-  border-color: var(--bs-secondary-color);
-  box-shadow: 0 0 0 0.25rem rgba(110, 119, 129, 0.25);
-}
-#propertyworddelimiters {
-  width: 5rem;
-}
-
-/* Schema editor: fills the height of its card, which stretches to match the options beside it */
-
-.editor-wrap {
-  position: relative;
-  flex: 1 1 auto;
-  min-height: 26rem;
-}
-.editor-wrap .CodeMirror {
-  position: absolute;
-  inset: 0;
-  height: auto;
-}
-.editor-wrap textarea {
-  width: 100%;
-  height: 100%;
-  border: 0;
-}
-
-/* CodeMirror, in the editor and in the preview, follows the page theme */
-
-.CodeMirror,
-.code-block {
-  font-family: var(--bs-font-monospace);
-  font-size: 0.8125rem;
-  line-height: 1.5;
-  color: var(--bs-body-color);
-  background-color: var(--bs-body-bg);
-}
-.CodeMirror-gutters {
-  background-color: var(--bs-tertiary-bg);
-  border-right: 1px solid var(--bs-border-color);
-}
-.CodeMirror-linenumber {
-  color: var(--bs-secondary-color);
-}
-.CodeMirror-cursor {
-  border-left-color: var(--bs-body-color);
-}
-.CodeMirror-selected,
-.CodeMirror-focused .CodeMirror-selected {
-  background-color: rgba(110, 119, 129, 0.3);
-}
-div.CodeMirror span.CodeMirror-matchingbracket {
-  color: inherit;
-  background-color: rgba(110, 119, 129, 0.35);
-}
-.code-block {
-  padding: 1rem 1.25rem;
-  white-space: pre;
-  overflow: visible;
-}
-
-.cm-s-default .cm-keyword { color: var(--tok-keyword); }
-.cm-s-default .cm-string,
-.cm-s-default .cm-string-2 { color: var(--tok-string); }
-.cm-s-default .cm-number,
-.cm-s-default .cm-atom { color: var(--tok-constant); }
-.cm-s-default .cm-property,
-.cm-s-default .cm-def,
-.cm-s-default .cm-type { color: var(--tok-name); }
-.cm-s-default .cm-variable,
-.cm-s-default .cm-variable-2,
-.cm-s-default .cm-variable-3,
-.cm-s-default .cm-operator,
-.cm-s-default .cm-punctuation { color: inherit; }
-.cm-s-default .cm-meta { color: var(--tok-variable); }
-.cm-s-default .cm-comment { color: var(--tok-comment); }
-
-/* Reference section: the HTML is pasted from the rendered wiki, so it is styled by element */
-
-.reference-toc {
-  top: 1rem;
-  max-height: calc(100vh - 2rem);
-  overflow-y: auto;
-  font-size: 0.875rem;
-}
-.reference-toc .nav-link {
-  padding: 0.2rem 0.75rem;
-  color: var(--bs-secondary-color);
-  border-left: 2px solid transparent;
-  overflow-wrap: anywhere;
-}
-.reference-toc .nav-link:hover {
-  color: var(--bs-emphasis-color);
-}
-.reference-toc .nav-link.active {
-  color: var(--bs-emphasis-color);
-  border-left-color: var(--j2p-accent);
-}
-.reference-toc .toc-heading {
-  padding: 0.75rem 0.75rem 0.25rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--bs-secondary-color);
-}
-.reference-toc .toc-heading:first-child {
-  padding-top: 0;
-}
-
-.reference-content {
-  min-width: 0;
-}
-.reference-content h2 {
-  font-size: 1.5rem;
-  margin: 2.5rem 0 0;
-  scroll-margin-top: 1rem;
-}
-.reference-content h2:first-child {
-  margin-top: 0;
-}
-.reference-content h3 {
-  font-size: 1.0625rem;
-  font-family: var(--bs-font-monospace);
-  font-weight: 600;
-  margin: 2rem 0 0.75rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--bs-border-color);
-  overflow-wrap: anywhere;
-  scroll-margin-top: 0.5rem;
-}
-.reference-content h2 + h3 {
-  border-top: 0;
-  margin-top: 0.5rem;
-}
-.reference-content .highlight pre {
-  margin-bottom: 1rem;
-  padding: 0.875rem 1rem;
-  font-size: 0.8125rem;
-  line-height: 1.5;
-  background-color: var(--bs-tertiary-bg);
-  border: 1px solid var(--bs-border-color);
-  border-radius: var(--bs-border-radius);
-  overflow-x: auto;
-}
-.reference-content table {
-  font-size: 0.875rem;
-}
-
-.pl-k { color: var(--tok-keyword); }
-.pl-s,
-.pl-pds { color: var(--tok-string); }
-.pl-c1,
-.pl-cce { color: var(--tok-constant); }
-.pl-en,
-.pl-e { color: var(--tok-name); }
-.pl-v { color: var(--tok-variable); }
-.pl-ent { color: var(--tok-tag); }
-.pl-c { color: var(--tok-comment); }
