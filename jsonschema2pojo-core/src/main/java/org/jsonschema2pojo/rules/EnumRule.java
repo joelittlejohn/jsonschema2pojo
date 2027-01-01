@@ -68,6 +68,7 @@ import com.sun.codemodel.JVar;
 public class EnumRule implements Rule<JClassContainer, JType> {
 
     private static final String VALUE_FIELD_NAME = "value";
+    private static final String LOOKUP_MAP_FIELD_NAME = "CONSTANTS";
 
     private final RuleFactory ruleFactory;
 
@@ -262,7 +263,8 @@ public class EnumRule implements Rule<JClassContainer, JType> {
     protected EnumDefinition buildEnumDefinitionWithNoExtensions(String nodeName, JsonNode parentNode, JsonNode enums, JType backingType) {
         ArrayList<EnumValueDefinition> enumValues = new ArrayList<>();
 
-        Collection<String> existingConstantNames = new ArrayList<>();
+        // an enum constant cannot have the same name as the lookup map field
+        Collection<String> existingConstantNames = new ArrayList<>(asList(LOOKUP_MAP_FIELD_NAME));
 
         for (int i = 0; i < enums.size(); i++) {
             JsonNode value = enums.path(i);
@@ -283,7 +285,8 @@ public class EnumRule implements Rule<JClassContainer, JType> {
 
         ArrayList<EnumValueDefinition> enumValues = new ArrayList<>();
 
-        Collection<String> existingConstantNames = new ArrayList<>();
+        // an enum constant cannot have the same name as the lookup map field
+        Collection<String> existingConstantNames = new ArrayList<>(asList(LOOKUP_MAP_FIELD_NAME));
 
         for (int i = 0; i < enums.size(); i++) {
             JsonNode value = enums.path(i);
@@ -303,7 +306,8 @@ public class EnumRule implements Rule<JClassContainer, JType> {
     protected EnumDefinition buildEnumDefinitionWithJavaEnumsExtension(String nodeName, JsonNode enumNode, JsonNode enums, JsonNode javaEnums, JType type) {
         ArrayList<EnumValueDefinition> enumValues = new ArrayList<>();
 
-        Collection<String> existingConstantNames = new ArrayList<>();
+        // an enum constant cannot have the same name as the lookup map field
+        Collection<String> existingConstantNames = new ArrayList<>(asList(LOOKUP_MAP_FIELD_NAME));
 
         for (int i = 0; i < enums.size(); i++) {
             JsonNode value = enums.path(i);
@@ -421,7 +425,7 @@ public class EnumRule implements Rule<JClassContainer, JType> {
         JType backingType = enumDefinition.getBackingType();
 
         JClass lookupType = _enum.owner().ref(Map.class).narrow(backingType.boxify(), _enum);
-        JFieldVar lookupMap = _enum.field(JMod.PRIVATE | JMod.STATIC | JMod.FINAL, lookupType, "CONSTANTS");
+        JFieldVar lookupMap = _enum.field(JMod.PRIVATE | JMod.STATIC | JMod.FINAL, lookupType, LOOKUP_MAP_FIELD_NAME);
 
         JClass lookupImplType = _enum.owner().ref(HashMap.class).narrow(backingType.boxify(), _enum);
         lookupMap.init(JExpr._new(lookupImplType));

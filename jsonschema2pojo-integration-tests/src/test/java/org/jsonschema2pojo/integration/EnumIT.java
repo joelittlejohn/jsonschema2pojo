@@ -195,6 +195,24 @@ public class EnumIT {
 
     @Test
     @SuppressWarnings("unchecked")
+    public void enumWithValueNamedLikeLookupMap() throws ReflectiveOperationException {
+
+        ClassLoader resultsClassLoader = schemaRule.generateAndCompile("/schema/enum/enumWithConstantsValue.json", "com.example");
+
+        Class<Enum> constantsEnumClass = (Class<Enum>) resultsClassLoader.loadClass("com.example.EnumWithConstantsValue");
+
+        assertThat(constantsEnumClass.getEnumConstants()[0].name(), is("VARIABLES"));
+        assertThat(constantsEnumClass.getEnumConstants()[1].name(), is("CONSTANTS_"));
+
+        Object constant = constantsEnumClass.getMethod("fromValue", String.class).invoke(null, "constants");
+
+        assertThat(constant, is(sameInstance(constantsEnumClass.getEnumConstants()[1])));
+        assertThat(constantsEnumClass.getMethod("value").invoke(constant), is("constants"));
+
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
     public void enumWithNullValue() throws ClassNotFoundException {
 
         ClassLoader resultsClassLoader = schemaRule.generateAndCompile("/schema/enum/enumWithNullValue.json", "com.example");
