@@ -79,6 +79,8 @@ public class DescriptionIT {
         String javaDocComment = javaMethod.getComment();
 
         assertThat(javaDocComment, containsString("A description for this property"));
+        assertThat(javaMethod.getTagsByName("return"),
+                contains(hasProperty("value", equalTo("A description for this property"))));
 
     }
 
@@ -90,6 +92,8 @@ public class DescriptionIT {
         String javaDocComment = javaMethod.getComment();
 
         assertThat(javaDocComment, containsString("A description for this property"));
+        assertThat(javaMethod.getTagsByName("param"),
+                contains(hasProperty("value", equalToCompressingWhiteSpace("description A description for this property"))));
 
     }
 
